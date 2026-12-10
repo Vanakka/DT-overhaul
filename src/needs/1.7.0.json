@@ -58,6 +58,26 @@
   ]
  },
  "play": {
+  "_applyNotifScale": [
+   454,
+   "0508897553495f"
+  ],
+  "_famIcon": [
+   87,
+   "001d04ab461ed0"
+  ],
+  "_famLabel": [
+   87,
+   "14628eb9132b65"
+  ],
+  "_iconImg": [
+   125,
+   "167777f7234ade"
+  ],
+  "_newsFamily": [
+   357,
+   "0fd54c4cf7e2e3"
+  ],
   "_saveToastTexts": [
    253,
    "06c6897d1b733d"
@@ -395,6 +415,11 @@
    "initGameSettingsPage"
   ],
   "play": [
+   "_applyNotifScale",
+   "_famIcon",
+   "_famLabel",
+   "_iconImg",
+   "_newsFamily",
    "_saveToastTexts",
    "financeRecord",
    "showOfficeNotification",

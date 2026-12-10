@@ -12,7 +12,7 @@ The research screen:
 Helpers while playing, both off until you switch them on:
 
 - **Auto-renew of research investing**: when a research investment has run out, the same amount is invested again for 30 days, if the money is there. The switch is in the research lab (bottom right, and in the investing window) and on the mod's settings page.
-- **Quiet news**: news no longer stops the game with a window. It shows as a note at the bottom right and stays in the news list. Reviews, awards, hints and anything with a choice still open their window.
+- **Quiet news**: news no longer stops the game with a window. It goes into a small news box at the bottom right of the office, which opens into a list with a click, and stays in the game's news list. Reviews, awards, hints and anything with a choice still open their window.
 
 The mod itself:
 
@@ -97,11 +97,18 @@ The switch is at the bottom right of the research lab, in the investing window u
 
 The game announces each piece of news (a new technology, a new connector, ...) in a window that stops time until you press OK. At high game speed that is a window every few seconds. With quiet news on:
 
-- News arrives as a note at the bottom right on the day it happens, and the game keeps running. Several items due on the same day all arrive.
-- Every item is still in the game's news list.
+- News arrives on the day it happens, and the game keeps running. Several items due on the same day all arrive.
+- In an office it goes into the **news box**: one small card at the bottom right, where the game's notes are. It shows the newest item, what kind of device it is about, its date, and how many items have come in since you last looked. It is always the same size, so news never piles up over the office, at any game speed.
+- A click on the box opens it into a list of the game's last 50 news items, newest first, each with its date and kind of device; the ones you had not seen yet are marked. The game keeps running while the list is open. A second click, a click anywhere else or Esc closes it. "All news" in the open box leads to the game's own news page.
+- The game's other notes (money, "Game saved", research investing) stay notes and sit above the box.
+- Anywhere else than in an office (in the research lab, say) news is a note at the bottom right, as it was up to version 1.5.0. The box is not on screen while a window of the game is open or a device is being put together.
+- Every item is still in the game's news list; the box keeps no list of its own.
 - Windows that are not news are left alone: reviews, awards, events with a choice, the bank, tutorial hints.
+- Fixed in 1.6.0: on up to six days of a game (the first is 16.09.2008 of a game begun in 2008) the game's timeline has an entry the game itself does nothing with. Version 1.5.0 kept asking the game about it and so put forty empty entries into the game's news list on such a day; the game's news page hides empty entries, but they pushed real news out of its list of fifty. 1.6.0 asks once. A save that went through such a day with 1.5.0 needs nothing done: the empty entries leave the list by themselves as news comes in, and the news box passes over them.
 
-The game's own Settings → Assistant notifications can also switch news windows off, item by item. Quiet news does not change those switches. While it is on, news whose window is switched off there arrives as a note on its day too.
+The game's own Settings → Assistant notifications can also switch news windows off, item by item. Quiet news does not change those switches. While it is on, news whose window is switched off there arrives the same way on its day too.
+
+If the news box runs into an error it takes itself out, and news shows as notes again; the mod's settings page says so, and switching quiet news off and on again retries.
 
 ## Updates
 
@@ -121,9 +128,9 @@ Updates cover the mod's package only. A change to the loader itself needs the in
 
 - **Loader** (`src/host.js`, built into `release/loader.js`): a small block at the end of the game's script. It starts the package built into it or a newer downloaded one, and looks for updates. By itself it changes nothing of the game.
 - **Package** (`src/pack/`, built into `release/dt-overhaul-<version>.json`): the mod. It does not replace the game's functions. It puts its own in front of six of them (four of the research page, two of the settings screen), calls the originals and rearranges what they drew. Switching the mod off puts the originals back.
-- **The helpers** hang on one more function, one the game calls once per game day. The mod's function calls the game's first and then does the day's work of whichever helper is on. It is only there while a helper is switched on; with both off the game's function is back in its place. The switch in the research lab is an element of the mod's own, laid over the game's picture and moved with it.
-- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected. For the helpers it compares five more functions, and also the game's version and export date: they read and write game data (the budget, the investment, the queues of news and windows) whose layout is not part of the script, so they are only connected to the exact game build they were tried with.
-- **If something goes wrong while playing**: an error inside the mod puts the game's own functions back at once and the page is drawn again by the game alone. The settings page says what happened; switching the mod on again retries. A helper that runs into an error switches itself off the same way, without touching the other helper or the game's day.
+- **The helpers** hang on one more function, one the game calls once per game day. The mod's function calls the game's first and then does the day's work of whichever helper is on. It is only there while a helper is switched on; with both off the game's function is back in its place. The switch in the research lab is an element of the mod's own, laid over the game's picture and moved with it. So is the news box: it is placed by the function the game places its own notes with, it reads the game's news list and keeps none of its own, and "All news" sets the same three values the newspaper in the office's bar of icons sets before it opens the news page.
+- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected. For the helpers it compares ten more functions, and also the game's version and export date: they read and write game data (the budget, the investment, the news list, the queues of news and windows) whose layout is not part of the script, so they are only connected to the exact game build they were tried with.
+- **If something goes wrong while playing**: an error inside the mod puts the game's own functions back at once and the page is drawn again by the game alone. The settings page says what happened; switching the mod on again retries. A helper that runs into an error switches itself off the same way, without touching the other helper or the game's day. The news box is one step smaller still: an error in it takes only the box out, and quiet news goes on with notes.
 
 ## For whoever maintains this
 

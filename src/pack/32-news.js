@@ -1,4 +1,5 @@
-/* Quiet news: news of the game's timeline comes as a note, not as a window that stops the game.
+/* Quiet news: news of the game's timeline no longer comes as a window that stops the game. In an
+   office it goes into the news box (34-news-box.js); on other screens it shows as a note.
 
    How the game delivers its timeline news (new technologies, new kinds of device and so on): on
    the day a news item is due, its function TimelineChecking does up to three things with it.
@@ -13,10 +14,22 @@
    Clicking OK also makes the game look for another item due on the same day. Without a window
    nobody clicks OK, and a second item of the same day is never delivered at all.
 
+   The function takes one item per call: the last entry of the game's timeline (DictionaryTimeline,
+   534 names, each with the game day it is next due) whose day is today. For 523 of them it does
+   all three things and moves the entry on to its next day. Four kinds of item it only moves on
+   (ArrayOnlineFunctions and three more): no window, no note, and the news list gets whatever is
+   first in the queue of notes, which is an entry without a text when that queue is empty. Six
+   names it has no part for at all ("SmartTV (TV)", due on game day 259, is the first): such an
+   entry is never moved on, stays due for the whole day, and is named again by every call, each
+   time with one more entry in the news list.
+
    With this helper switched on, once per game day, before the game opens any window:
-     - the note of today's item is shown right away, with the game's own note function;
+     - today's item is shown right away: by the news box if that is on screen, otherwise as a note
+       with the game's own note function;
      - the game is asked for further items due today, as the OK button would do, until there are
-       none, and their notes are shown too;
+       none, and those are shown too; it is not asked again after an item it has not moved on,
+       which it would only name once more (up to 1.5.0 it was asked forty times on such a day, and
+       the news list got forty entries without a text);
      - the timeline's items are taken out of the queue of windows.
    The news list is filled by the game as always. Only timeline news is touched: an entry of the
    window queue is taken out only if its name is one of the timeline's own (the keys of the game's
@@ -39,18 +52,32 @@ function _rcxNewsQueues(rt) {
 }
 
 function _rcxNewsStep(rt, day) {
-    const q = _rcxNewsQueues(rt),
+    const q = _rcxNewsQueues(rt), g = rt.globalVars, names = _rcxNewsTimeline(rt),
           /* the helper ran yesterday too: every note in the queue has come in since then */
-          fresh = day === _rcxNewsDay + 1;
+          fresh = day === _rcxNewsDay + 1,
+          /* Did the game name a timeline item, and has it moved that item on to its next day? Only
+             then is there a point in asking it for another one. */
+          moved = () => {
+              const name = String(g.TimelineCheckingTheme);
+              return "" !== name && names.has(name) && Number(names.get(name)) !== day;
+          };
     _rcxNewsDay = day;
     /* did the game deliver a timeline item today? Then its name is still in the game's variable. */
-    let more = null !== _rcxNewsToday(rt, q.list) && "" !== String(rt.globalVars.TimelineCheckingTheme);
+    let more = null !== _rcxNewsToday(rt, q.list) && moved();
     _rcxNewsNotes(rt, q, fresh);
     for (let k = 0; more && k < _RCX_NEWS_CHAIN; k++) {
         rt.callFunction("TimelineChecking");
-        (more = "" !== String(rt.globalVars.TimelineCheckingTheme)) && _rcxNewsNotes(rt, q, !0);
+        (more = moved()) && _rcxNewsNotes(rt, q, !0);
     }
     _rcxNewsUnqueue(rt, q.queue);
+}
+
+/* The game's timeline: the names of its items, each with the game day it is next due. */
+function _rcxNewsTimeline(rt) {
+    const type = rt.objects.DictionaryTimeline, dict = type && "function" == typeof type.getFirstInstance ? type.getFirstInstance() : null,
+          names = dict && "function" == typeof dict.getDataMap ? dict.getDataMap() : null;
+    if (!names || "function" != typeof names.has || "function" != typeof names.get) throw new Error("the game's timeline is not kept the way it was");
+    return names;
 }
 
 /* The text of the newest entry of the news list, if the game made it today; null otherwise. */
@@ -75,7 +102,8 @@ function _rcxNewsNotes(rt, q, all) {
         const v = notes.getAt(x, 0);
         /* not a text: an entry that was never filled. "Game saved": the game has shown that itself. */
         if ("string" != typeof v || !v || saved.includes(v)) continue;
-        (all || v === today) && showOfficeNotification(v, _RCX_NEWS_MS, _RCX_NEWS_MAX);
+        /* in an office the news box shows it (34-news-box.js); anywhere else it is a note */
+        (all || v === today) && (_rcxNbTakes(q.list, v) || showOfficeNotification(v, _RCX_NEWS_MS, _RCX_NEWS_MAX));
     }
     notes.setSize(0, notes.height, 1);
 }
@@ -84,10 +112,7 @@ function _rcxNewsNotes(rt, q, all) {
 function _rcxNewsUnqueue(rt, queue) {
     const w = queue.width | 0, h = queue.height | 0;
     if (w < 1) return 0;
-    const type = rt.objects.DictionaryTimeline, dict = type && "function" == typeof type.getFirstInstance ? type.getFirstInstance() : null,
-          names = dict && "function" == typeof dict.getDataMap ? dict.getDataMap() : null;
-    if (!names || "function" != typeof names.has) throw new Error("the game's timeline is not kept the way it was");
-    const keep = [];
+    const names = _rcxNewsTimeline(rt), keep = [];
     for (let x = 0; x < w; x++) {
         const name = queue.getAt(x, 0);
         if ("string" == typeof name && names.has(name)) continue;

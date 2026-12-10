@@ -63,8 +63,8 @@ function _rcxMenuRow(card, name, hint, mark) {
 }
 
 /* One helper of the game day: its row and switch, or why it cannot be used. */
-function _rcxMenuPlayRow(card, pl, key, name, hint, set) {
-    let mark = "";
+function _rcxMenuPlayRow(card, pl, key, name, hint, set, mark) {
+    mark = mark || "";
     pl.fits || (hint = "Not available: this game version is not the one it was made for. An update of the mod brings it back.", mark = "rcx-gs-warn");
     pl.fits && pl.broken[key] && (hint = "Switched itself off after an error (" + pl.broken[key] + "). Switch it on again to retry.", mark = "rcx-gs-warn");
     const ctl = _rcxMenuRow(card, name, hint, mark);
@@ -114,8 +114,9 @@ function _rcxMenuPage(e) {
                     "When a research investment runs out, the same amount is invested again for 30 days, if the money is there. Also switchable in the research lab.",
                     v => { _rcxSetAuto(v), _rcxMenuSaved(); });
     _rcxMenuPlayRow(card3, pl, "quiet", "Quiet news",
-                    "News no longer stops the game with a window: it shows as a note at the bottom right and stays in the news list. Reviews, awards, hints and anything with a choice still open their window.",
-                    v => { _rcxSetQuiet(v), _rcxMenuSaved(); });
+                    pl.box ? "The news box was taken out after an error (" + pl.box + "): news shows as notes at the bottom right. Switch off and on again to retry."
+                           : "News no longer stops the game with a window: it goes into a news box at the bottom right of the office, which opens with a click. Reviews, awards, hints and anything with a choice still open their window.",
+                    v => { _rcxSetQuiet(v), _rcxMenuSaved(); }, pl.box ? "rcx-gs-warn" : "");
 
     /* where it comes from, and newer versions */
     const card2 = _card(body);

@@ -1,7 +1,8 @@
 /* While a game is played: what the mod does once per game day.
 
    Two helpers live here: research investing that renews itself (31-invest.js) and news that comes
-   as notes instead of windows (32-news.js). Both are off until the player switches them on.
+   without a window (32-news.js, with its news box in 34-news-box.js). Both are off until the
+   player switches them on.
 
    The game counts its days in an event sheet. Every day that sheet calls a row of the game's own
    script functions, one after the other; the last of them is tickSoftwareEarnings. As on the
@@ -78,7 +79,9 @@ function _rcxPlayAble() {
 function _rcxPlayState() {
     return {
         fits: _rcxPlayAble(), auto: _rcxAuto, quiet: _rcxQuiet, hooked: !!_rcxDayOrig,
-        broken: { auto: _rcxPlayBroken.auto, quiet: _rcxPlayBroken.quiet }
+        broken: { auto: _rcxPlayBroken.auto, quiet: _rcxPlayBroken.quiet },
+        /* the news box of quiet news: what went wrong, if it was taken out */
+        box: _rcxNbBroken
     };
 }
 
@@ -88,7 +91,7 @@ function _rcxSetAuto(v) {
 }
 
 function _rcxSetQuiet(v) {
-    _rcxPlayLoadPrefs(), _rcxQuiet = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.quiet = "", _rcxNewsDay = NaN, _rcxPlaySync();
+    _rcxPlayLoadPrefs(), _rcxQuiet = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.quiet = "", _rcxNewsDay = NaN, _rcxNbReset(), _rcxPlaySync();
 }
 
 /* The mod's function stands in for the game's only while a helper is switched on and able to work. */
@@ -99,8 +102,9 @@ function _rcxPlaySync() {
 }
 
 /* The mod listens to the running game for two things: every frame, to show its switch in the research
-   lab (33-invest-ui.js), and whenever the game changes its screen (32-news.js). There is no game to
-   listen to yet when the mod starts, so this looks again every second until there is one. */
+   lab (33-invest-ui.js) and its news box in the offices (34-news-box.js), and whenever the game
+   changes its screen (32-news.js). There is no game to listen to yet when the mod starts, so this
+   looks again every second until there is one. */
 function _rcxPlayWire() {
     if (_rcxPlayWired || !_rcxFit || !_rcxFit.play.ok) return;
     const rt = _rcxRuntime();
@@ -109,6 +113,7 @@ function _rcxPlayWire() {
     if (!_rcxPlayDataFit()) return void _rcxPlaySync();
     try {
         rt.addEventListener("tick", _rcxArTick);
+        rt.addEventListener("tick", _rcxNbTick);
         rt.addEventListener("beforeanylayoutend", _rcxArHide);
         rt.addEventListener("beforeanylayoutstart", _rcxNewsOnLayout);
         _rcxPlayWired = rt;
