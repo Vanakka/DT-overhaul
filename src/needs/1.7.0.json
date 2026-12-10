@@ -1,0 +1,413 @@
+{
+ "added": {},
+ "game": "1.7.0",
+ "menu": {
+  "_card": [
+   49,
+   "0526ee79f4cf54"
+  ],
+  "_el2": [
+   103,
+   "0a88290e1441e9"
+  ],
+  "_maskIcon": [
+   362,
+   "015333ef010ced"
+  ],
+  "_navItem": [
+   494,
+   "0944e052f5b98f"
+  ],
+  "_renderAll2": [
+   186,
+   "1625cc276a1cb0"
+  ],
+  "_renderMain": [
+   888,
+   "129508dcd61a19"
+  ],
+  "_renderNav": [
+   849,
+   "0052ae5fa59d58"
+  ],
+  "_row14": [
+   208,
+   "1c89c90e117253"
+  ],
+  "_showToast": [
+   160,
+   "036f77f9fa8a8c"
+  ],
+  "_switch": [
+   222,
+   "0e6294a00ca73d"
+  ],
+  "_syncFooter": [
+   436,
+   "01a40fdcaf8f5c"
+  ],
+  "initGameSettingsPage": [
+   701,
+   "0a616d583a253d"
+  ]
+ },
+ "research": {
+  "_allTabsRows": [
+   359,
+   "1f203cff084af3"
+  ],
+  "_applyPaidResearchAll": [
+   1524,
+   "0865cea5310369"
+  ],
+  "_applyScale7": [
+   282,
+   "199e47c5a54e7b"
+  ],
+  "_bbToHtml": [
+   826,
+   "1ed9babdea2a73"
+  ],
+  "_bindResizeObserver7": [
+   179,
+   "1c1023abd17dd5"
+  ],
+  "_bindSearch": [
+   1389,
+   "1d89fbd83ecef0"
+  ],
+  "_buildCard3": [
+   1010,
+   "0b88008e84ea31"
+  ],
+  "_buildCostHTML": [
+   391,
+   "03c4aee86c76b8"
+  ],
+  "_cancelAppear2": [
+   84,
+   "0f90ddb9177f37"
+  ],
+  "_categoryMaxLevel": [
+   210,
+   "11e7d940eded64"
+  ],
+  "_cellText4": [
+   75,
+   "17807310d863a8"
+  ],
+  "_clearOut": [
+   174,
+   "160e572f35b1c3"
+  ],
+  "_clearPending": [
+   77,
+   "1f8c3f5199d92e"
+  ],
+  "_closeResearchAllDialog": [
+   116,
+   "079e66e0a640ac"
+  ],
+  "_closeSearch": [
+   315,
+   "18010d0e8d3cd8"
+  ],
+  "_collectResearchAllTargets": [
+   317,
+   "1df373edc568a7"
+  ],
+  "_computeRecommendations": [
+   660,
+   "075a19f0a135c9"
+  ],
+  "_consumePendingChanges": [
+   144,
+   "11517dcfa88a3a"
+  ],
+  "_currentMiniPage": [
+   97,
+   "07d0c9bca2561f"
+  ],
+  "_deviceTypeWeights": [
+   543,
+   "05d7468f390490"
+  ],
+  "_ensureWatchLoop": [
+   670,
+   "089e8d4685e4b2"
+  ],
+  "_escapeHTML2": [
+   106,
+   "1171b0c9617786"
+  ],
+  "_expirePending": [
+   128,
+   "03401d62ba32bf"
+  ],
+  "_extractIcons": [
+   192,
+   "0e46df015d3f4d"
+  ],
+  "_fmtMoney3": [
+   241,
+   "13d13110950a69"
+  ],
+  "_getArray7": [
+   194,
+   "00b7d7dcc9b4c2"
+  ],
+  "_getGlobalNumber3": [
+   161,
+   "1050ef46d23074"
+  ],
+  "_goToResearch": [
+   1338,
+   "0b492331914318"
+  ],
+  "_handleResearchClick": [
+   1009,
+   "1b993c5895c37e"
+  ],
+  "_injectCSS15": [
+   31462,
+   "07fe04eb2c4372"
+  ],
+  "_isUnavailable": [
+   330,
+   "095f209c107e6e"
+  ],
+  "_moveSearchSel": [
+   335,
+   "13c93e9b3416a4"
+  ],
+  "_now3": [
+   101,
+   "183a63982e159b"
+  ],
+  "_openResearchAllDialog": [
+   3106,
+   "19bd2ad2d04d36"
+  ],
+  "_outDurationMs": [
+   164,
+   "1458d5a4e0645f"
+  ],
+  "_paidResearchAllPlan": [
+   456,
+   "177bd8577eed10"
+  ],
+  "_readCategoryRows": [
+   410,
+   "0b465b9f64dce4"
+  ],
+  "_readCheckboxLabel": [
+   240,
+   "16a7927dd6044c"
+  ],
+  "_readLangText": [
+   202,
+   "1e82e2e0f76398"
+  ],
+  "_readRecommendLabel": [
+   259,
+   "1a4a84601ff793"
+  ],
+  "_readRows": [
+   545,
+   "182c38657b7e76"
+  ],
+  "_refreshRecommendations": [
+   200,
+   "0b38506311b0d1"
+  ],
+  "_rejectResearchAll": [
+   202,
+   "1b2eb53d44c41d"
+  ],
+  "_renderContent": [
+   2374,
+   "1be476c0bbdf00"
+  ],
+  "_renderSearchResults": [
+   1402,
+   "0b1012cd9d90a7"
+  ],
+  "_renderShell": [
+   1291,
+   "15ef506d6aa9a8"
+  ],
+  "_researchAllAvailable": [
+   1354,
+   "0df844c5a9fbef"
+  ],
+  "_resetScroll": [
+   112,
+   "04ca2360435b49"
+  ],
+  "_rootEl": [
+   89,
+   "0fdf9683419ce8"
+  ],
+  "_rowChangedVsSnapshot": [
+   192,
+   "19f5ddda2bf05f"
+  ],
+  "_rowsSignature": [
+   144,
+   "114b8e97eca873"
+  ],
+  "_rt33": [
+   49,
+   "138ec0af5b59fc"
+  ],
+  "_sanitizeCSSValue": [
+   81,
+   "10fd179ee08674"
+  ],
+  "_searchItems": [
+   451,
+   "147a11bf663290"
+  ],
+  "_searchNorm": [
+   126,
+   "1ad542adeaafdf"
+  ],
+  "_searchRun": [
+   373,
+   "08a9c85da71406"
+  ],
+  "_searchStatus": [
+   337,
+   "0e68d1a431ccc7"
+  ],
+  "_stopWatchLoop": [
+   84,
+   "0df3fc291afc6e"
+  ],
+  "_styleFromState": [
+   498,
+   "0e0649ad7e2aea"
+  ],
+  "_visibleActiveRows": [
+   135,
+   "14907798650e8d"
+  ],
+  "debugResearchAllPlan": [
+   234,
+   "04e35f0daa4ece"
+  ],
+  "debugResearchAllTargets": [
+   158,
+   "0c5f543563ce52"
+  ],
+  "debugResearchCategoryFlags": [
+   251,
+   "078383726ad513"
+  ],
+  "debugResearchPage": [
+   547,
+   "1dd601c8bf34cd"
+  ],
+  "debugResearchSearch": [
+   124,
+   "094155e6fbabaf"
+  ],
+  "hideResearchPageNow": [
+   106,
+   "1ea09b58096338"
+  ],
+  "initResearchPage": [
+   317,
+   "17fad6eab5b8d4"
+  ],
+  "planResearchAll": [
+   658,
+   "18bdfbb8a4aa22"
+  ],
+  "playResearchPageAppear": [
+   342,
+   "1e8fb7af67dfae"
+  ],
+  "playResearchPageDisappear": [
+   1050,
+   "00ea93b5c3b95e"
+  ],
+  "showResearchPage": [
+   54,
+   "1a7a12b42e9b76"
+  ],
+  "updateResearchCategoryFlags": [
+   549,
+   "1bafa5aaff1905"
+  ],
+  "updateResearchPage": [
+   612,
+   "0fbd019adbf365"
+  ]
+ },
+ "script": {
+  "bytes": 19429242,
+  "sha256": "09882e7d8dc7e318e2b233d126f295012e50e2e184a0cdfaa1a92df659177ee2"
+ },
+ "uses": {
+  "menu": [
+   "_card",
+   "_container15",
+   "_el2",
+   "_maskIcon",
+   "_navItem",
+   "_page",
+   "_renderAll2",
+   "_renderMain",
+   "_renderNav",
+   "_row14",
+   "_showToast",
+   "_switch",
+   "_syncFooter",
+   "initGameSettingsPage"
+  ],
+  "research": [
+   "_CATEGORY_ROWS",
+   "_ICON_DIR4",
+   "_LANG_NOTHING_IDX",
+   "_LANG_NOT_AVAILABLE_IDX",
+   "_SEARCH_INDEX",
+   "_SEARCH_TAB_NAMES",
+   "_activeCategory",
+   "_bbToHtml",
+   "_buildCard3",
+   "_cardOrder",
+   "_categoryMaxLevel",
+   "_closeResearchAllDialog",
+   "_computeRecommendations",
+   "_container17",
+   "_currentMiniPage",
+   "_escapeHTML2",
+   "_extractIcons",
+   "_getArray7",
+   "_getGlobalNumber3",
+   "_handleResearchClick",
+   "_hideUnavailable",
+   "_now3",
+   "_outPlaying",
+   "_pending5",
+   "_readLangText",
+   "_recommend",
+   "_recommendLabel",
+   "_refreshRecommendations",
+   "_renderContent",
+   "_renderShell",
+   "_resetScroll",
+   "_rows",
+   "_rt33",
+   "_searchFound",
+   "_searchSel",
+   "_visibleActiveRows"
+  ]
+ },
+ "whole": {
+  "from": "var _container17=null,_onResearch=null",
+  "functions": 73,
+  "to": "var CFG3="
+ }
+}

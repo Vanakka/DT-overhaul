@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+# a signing key must never be committed
+*.pem
+*.key
+/keys/
+# the game's own files do not belong here
+*.dat

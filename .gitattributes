@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# what players' games download and check a signature of: byte for byte as committed
+release/** -text

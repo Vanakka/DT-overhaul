@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""build.py - build the mod pack, its list of needed game functions, and the loader block.
+
+  needs   Work out which functions and variables of the game the pack depends on, and record the
+          length and a checksum of each such function's text for one game build. Reads the game's
+          script out of an original www/assets.dat. Only the recorded numbers go into the
+          repository, never the game's text.
+          The research page is watched as a whole: every function of the game's script between
+          the two given pieces of text (the start and the end of its research-page code) is
+          recorded, whether the pack names it or not. The settings page is watched by the
+          functions the pack names.
+            python -I build.py needs --assets <original assets.dat> --game 1.7.0
+                                     --research-from <text> --research-to <text>
+
+  pack    Put the sources in src/pack together into one pack file, sign it, and write the update
+          list. The version comes from the file VERSION.
+            python -I build.py pack --key <private.pem> [--out-dir release]
+
+  host    Fill in the loader (src/host.js): the pack that is built in, the address it looks for
+          updates at, and the public key. The result is what tools/install.py adds to the game.
+            python -I build.py host --pack <pack.json> --base <url ending in /> --repo <owner/name> [--out release/loader.js]
+
+Nothing here runs or changes the game.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import gamefile  # noqa: E402
+
+ROOT = os.path.dirname(HERE)
+PACK_DIR = os.path.join(ROOT, "src", "pack")
+NEEDS_DIR = os.path.join(ROOT, "src", "needs")
+PACK_ID = "research-overhaul"
+HOST_LEVEL = 1
+IDENT = re.compile(r"(?<![\w$.])(_[A-Za-z][\w$]*)")
+# inside a comment of a pack source, more of the game to watch:  also-needs: name name ... */
+ALSO = re.compile(r"also-needs:([^*]*)\*/")
+OWN = ("_rcx", "_RCX")
+VERSION = r"\d{1,5}(\.\d{1,5}){0,3}"
+
+
+def read(path):
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        return f.read().replace("\r\n", "\n")
+
+
+def pack_files():
+    names = sorted(n for n in os.listdir(PACK_DIR) if n.endswith(".js"))
+    if not names:
+        raise SystemExit("no sources in " + PACK_DIR)
+    return names
+
+
+def group_of(filename):
+    """Sources whose name starts with 2 belong to the settings page, all others to the research page."""
+    return "menu" if filename.startswith("2") else "research"
+
+
+def uses():
+    """group -> sorted names of the game that the group's sources mention: anything starting with an
+    underscore that is not one of the pack's own _rcx/_RCX names, and whatever an also-needs comment
+    lists (functions the pack never calls itself but whose results it depends on)."""
+    out = {"research": set(), "menu": set()}
+    for name in pack_files():
+        text = read(os.path.join(PACK_DIR, name))
+        for ident in IDENT.findall(text):
+            if not ident.startswith(OWN):
+                out[group_of(name)].add(ident)
+        for block in ALSO.findall(text):
+            for word in re.split(r"[\s,]+", block.strip()):
+                if word:
+                    if not re.fullmatch(r"[A-Za-z_$][\w$]*", word):
+                        raise SystemExit("%s: not a name in an also-needs comment: %r" % (name, word))
+                    out[group_of(name)].add(word)
+    return {g: sorted(v) for g, v in out.items()}
+
+
+def game_script(args):
+    """The game's own script as text, from an original assets.dat (or an extracted c3main.js)."""
+    raw = gamefile.read_script(args.assets) if args.assets else open(args.game_js, "rb").read()
+    js = raw.decode("utf-8")
+    if js.encode("utf-8") != raw:
+        raise SystemExit("the game's script is not valid UTF-8")
+    js, block = gamefile.split_loader(js)
+    if block:
+        print("note: the loader block at the end of this script is left out")
+    if gamefile.OLD_PATCH in js:
+        raise SystemExit("this is not an original game file: an older version of the mod is patched into its script")
+    return js
+
+
+def cmd_needs(args):
+    js = game_script(args)
+
+    def once(text, what):
+        i = js.find(text)
+        if i < 0 or js.find(text, i + 1) >= 0:
+            raise SystemExit("%s: the text is not in the game's script exactly once" % what)
+        return i
+
+    # the game's research-page code: everything declared between the two marks is watched
+    a, b = once(args.research_from, "--research-from"), once(args.research_to, "--research-to")
+    if not a < b:
+        raise SystemExit("--research-from must come before --research-to in the game's script")
+    whole = [name for name, _, _ in gamefile.functions_between(js, a, b)]
+    if len(whole) < 20:
+        raise SystemExit("only %d functions between the two marks: these are not the ends of the research-page code" % len(whole))
+    if len(set(whole)) != len(whole):
+        raise SystemExit("a function name occurs twice between the two marks")
+
+    texts = {}
+
+    def text_of(name):
+        if name not in texts:
+            texts[name] = gamefile.find_function(js, name)
+        return texts[name]
+
+    used = uses()
+    raw = js.encode("utf-8")
+    out = {"game": args.game, "uses": used, "research": {}, "menu": {}, "added": {},
+           "whole": {"from": args.research_from, "to": args.research_to, "functions": len(whole)},
+           # lets tools/install.py say "this is exactly the untouched script of that game build"
+           "script": {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}}
+    everything = None
+    for group, names in used.items():
+        fns, variables = (list(whole) if group == "research" else []), []
+        for name in names:
+            if text_of(name) is not None:
+                fns.append(name)
+            elif re.search(r"(?<![\w$.])function\s*\*?\s*" + re.escape(name) + r"\(", js):
+                raise SystemExit("%s is declared more than once in the game's script" % name)
+            elif gamefile.mentions(js, name):
+                variables.append(name)
+            else:
+                raise SystemExit("%s (used by the %s sources) is not in the game's script at all" % (name, group))
+        # every variable must be named in the text of some checked function, so that a renaming of
+        # the variable shows up as a changed function
+        for v in variables:
+            if any(gamefile.mentions(text_of(f), v) for f in fns):
+                continue
+            if everything is None:
+                span = js.find("self.InstanceType={")
+                everything = gamefile.functions_between(js, max(span, 0), len(js))
+            best = None
+            for name, start, end in everything:
+                if gamefile.mentions(js[start:end], v) and text_of(name) is not None and (best is None or end - start < best[1]):
+                    best = (name, end - start)
+            if best is None:
+                raise SystemExit("no function of the game mentions %s; it cannot be watched" % v)
+            fns.append(best[0])
+            out["added"][v] = best[0]
+        for name in sorted(set(fns)):
+            t = text_of(name)
+            if t is None:
+                raise SystemExit("%s is not in the game's script as exactly one function" % name)
+            out[group][name] = gamefile.fingerprint(t)
+    top_level_check(js, sorted(set(used["research"]) | set(used["menu"]) | set(out["research"]) | set(out["menu"])))
+    os.makedirs(NEEDS_DIR, exist_ok=True)
+    path = os.path.join(NEEDS_DIR, args.game + ".json")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(out, f, indent=1, sort_keys=True)
+        f.write("\n")
+    print("wrote", path)
+    for group in ("research", "menu"):
+        print("  %-8s %3d functions checked, %3d names used" % (group, len(out[group]), len(used[group])))
+    outside = sorted(n for n in out["research"] if n not in set(whole))
+    print("  research-page code: %d functions between the marks; named by the pack from elsewhere: %s"
+          % (len(whole), ", ".join(outside) or "none"))
+    for v, fn in sorted(out["added"].items()):
+        print("  variable %-28s is watched through %s" % (v, fn))
+
+
+def top_level_check(js, names):
+    """The pack reaches the game's functions and variables by name, from the end of the game's own
+    script. That works only for names declared at the top level of that script. To be sure of each
+    one, the script is given a line that exports them all and is handed to Node for a syntax check:
+    exporting a name that is not declared at the top level is a syntax error. Nothing is run."""
+    line = "\nexport { " + ", ".join("%s as __dtmodProbe%d" % (n, i) for i, n in enumerate(names)) + " };\n"
+    try:
+        node_check((js + line).encode("utf-8"), "probe")
+    except SystemExit as e:
+        raise SystemExit("not every name the pack uses is declared at the top level of the game's script:\n"
+                         + str(e).split("\n", 1)[-1][-1500:])
+    print("  %d names are declared at the top level of the game's script (checked with Node)" % len(names))
+
+
+def load_needs():
+    used = uses()
+    sets = {"research": [], "menu": []}
+    files = sorted(n for n in os.listdir(NEEDS_DIR) if n.endswith(".json")) if os.path.isdir(NEEDS_DIR) else []
+    if not files:
+        raise SystemExit("no game build recorded yet: run `build.py needs` first")
+    for n in files:
+        with open(os.path.join(NEEDS_DIR, n), "r", encoding="utf-8") as f:
+            d = json.load(f)
+        if d.get("uses") != used:
+            raise SystemExit("%s was made for other sources than the ones in src/pack now: run `build.py needs` again for game %s"
+                             % (n, d.get("game")))
+        if not d.get("whole"):
+            raise SystemExit("%s does not watch the research page as a whole: run `build.py needs` again for game %s" % (n, d.get("game")))
+        for g in sets:
+            sets[g].append({"game": d["game"], "fns": d[g]})
+    return sets
+
+
+def assemble(version):
+    parts = ["/* %s %s - built from src/pack by tools/build.py */" % (PACK_ID, version)]
+    for name in pack_files():
+        parts.append("/* ---- %s ---- */\n%s" % (name, read(os.path.join(PACK_DIR, name)).rstrip("\n")))
+    body = "\n\n".join(parts)
+    for mark, value in (("__PACK_VERSION__", version),
+                        ("__PACK_NEEDS__", json.dumps(load_needs(), sort_keys=True, separators=(",", ":")))):
+        if body.count(mark) != 1:
+            raise SystemExit("expected %s exactly once in the sources" % mark)
+        body = body.replace(mark, value)
+    return 'function(host){\n"use strict";\n' + body + "\nreturn _rcxBoot();\n}"
+
+
+def node_check(data, what):
+    """Syntax check with Node, as a module (the way the game loads its script)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "check.mjs")
+        with open(path, "wb") as f:
+            f.write(data)
+        r = subprocess.run(["node", "--check", path], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit("%s does not parse:\n%s" % (what, r.stderr))
+
+
+def cmd_pack(args):
+    version = (args.version or read(os.path.join(ROOT, "VERSION"))).strip()
+    if not re.fullmatch(VERSION, version):
+        raise SystemExit("the version must look like 1.3.0")
+    code = assemble(version)
+    node_check(("export default (" + code + "\n);\n").encode("utf-8"), "the pack code")
+    data = (json.dumps({"id": PACK_ID, "version": version, "host": HOST_LEVEL, "code": code},
+                       ensure_ascii=True, separators=(",", ":")) + "\n").encode("ascii")
+    out_dir = os.path.abspath(args.out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    name = "%s-%s.json" % (PACK_ID, version)
+    path = os.path.join(out_dir, name)
+    if os.path.exists(path) and open(path, "rb").read() != data and not args.replace:
+        raise SystemExit("%s exists with other content. A published version is never changed: raise VERSION "
+                         "(or pass --replace if it was never published)." % path)
+    with open(path, "wb") as f:
+        f.write(data)
+    r = subprocess.run(["node", os.path.join(HERE, "sign.mjs"), "sign", args.key, path], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit("signing failed:\n" + r.stderr)
+    sig = r.stdout.strip()
+    with open(os.path.join(out_dir, "latest.json"), "wb") as f:
+        f.write((json.dumps({"id": PACK_ID, "version": version, "file": name, "sig": sig}, indent=1) + "\n").encode("ascii"))
+    print("pack   %s  (%d bytes, code %d chars)" % (path, len(data), len(code)))
+    print("list   %s" % os.path.join(out_dir, "latest.json"))
+
+
+def cmd_host(args):
+    if not args.base.endswith("/") or not re.match(r"https?://", args.base):
+        raise SystemExit("--base must be an http(s) address ending in /")
+    pack = open(args.pack, "rb").read().decode("ascii")
+    p = json.loads(pack)
+    if p.get("id") != PACK_ID or not re.fullmatch(VERSION, str(p.get("version"))):
+        raise SystemExit("not a pack of this mod: " + args.pack)
+    with open(args.pubkey, "r", encoding="utf-8") as f:
+        k = json.load(f)
+    key = {"kty": k["kty"], "crv": k["crv"], "x": k["x"], "y": k["y"]}
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+", args.repo):
+        raise SystemExit("--repo must look like owner/name")
+    template = read(os.path.join(ROOT, "src", "host.js"))
+    values = {"LEVEL": str(HOST_LEVEL), "ID": PACK_ID, "VERSION": p["version"],
+              "BASE": json.dumps(args.base), "REPO": json.dumps(args.repo),
+              "KEY": json.dumps(key, separators=(",", ":")), "BUILTIN": json.dumps(pack, ensure_ascii=True)}
+    marks = set(re.findall(r"@@([A-Z]+)@@", template))
+    if marks != set(values):
+        raise SystemExit("src/host.js and build.py disagree about the marks to fill in: %s"
+                         % ", ".join(sorted(marks ^ set(values))))
+    # one pass over the template, so that nothing inside a filled-in value is looked at again
+    text = re.sub(r"@@([A-Z]+)@@", lambda m: values[m.group(1)], template)
+    if not text.endswith("\n"):
+        text += "\n"
+    if text.count(gamefile.BEGIN) != 1 or text.count(gamefile.END) != 1:
+        raise SystemExit("the loader must hold its begin and end mark exactly once each")
+    info = gamefile.loader_info(text)
+    if info != {"level": HOST_LEVEL, "id": PACK_ID, "version": p["version"]}:
+        raise SystemExit("the loader's first line does not say what was built: %r" % info)
+    gamefile.with_loader("", text)
+    data = text.encode("ascii")
+    node_check(data, "the loader")
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "wb") as f:
+        f.write(data)
+    print("loader %s  (%d bytes; built-in pack %s; updates from %s)" % (args.out, len(data), p["version"], args.base))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("needs")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--assets", help="an original www/assets.dat of the game")
+    g.add_argument("--game-js", help="scripts/c3main.js taken out of an original assets.dat")
+    p.add_argument("--game", required=True, help="what to call this game build, e.g. 1.7.0")
+    p.add_argument("--research-from", required=True, help="text at the start of the game's research-page code")
+    p.add_argument("--research-to", required=True, help="text right after the end of that code")
+    p.set_defaults(fn=cmd_needs)
+    p = sub.add_parser("pack")
+    p.add_argument("--key", required=True)
+    p.add_argument("--out-dir", default=os.path.join(ROOT, "release"))
+    p.add_argument("--replace", action="store_true")
+    p.add_argument("--version", help="for test builds only; a release takes its version from the file VERSION")
+    p.set_defaults(fn=cmd_pack)
+    p = sub.add_parser("host")
+    p.add_argument("--pack", required=True)
+    p.add_argument("--base", required=True)
+    p.add_argument("--repo", required=True)
+    p.add_argument("--pubkey", default=os.path.join(ROOT, "src", "public-key.json"))
+    p.add_argument("--out", default=os.path.join(ROOT, "release", "loader.js"))
+    p.set_defaults(fn=cmd_host)
+    args = ap.parse_args()
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+    except Exception:
+        pass
+    try:
+        args.fn(args)
+    except gamefile.GameFileError as e:
+        raise SystemExit(str(e))
+
+
+if __name__ == "__main__":
+    main()
