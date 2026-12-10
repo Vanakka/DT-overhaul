@@ -11,7 +11,9 @@
    also-needs: initGameSettingsPage _renderAll2 _maskIcon _syncFooter */
 var _RCX_GS_PAGE = "rcx-research", _rcxMenuOrig = null,
     /* the mod's name in the game: its entry in the list and the title of its page */
-    _RCX_GS_NAME = "Device Tycoon overhaul",
+    _RCX_GS_NAME = "Device Tycoon Overhaul",
+    /* the line under that title: what the mod is, in general, and that it will grow */
+    _RCX_GS_ABOUT = "Improvements for the game, starting with the research screen. More changes will follow in future versions.",
     /* two sliders: the entry's icon in the list */
     _RCX_GS_ICON = "M3 6h10v2H3V6zm14 0h4v2h-4V6zm-2-2h2v6h-2V4zM3 16h4v2H3v-2zm8 0h10v2H11v-2zm-2-2h2v6H9v-6z";
 
@@ -60,6 +62,16 @@ function _rcxMenuRow(card, name, hint, mark) {
     return ctl;
 }
 
+/* One helper of the game day: its row and switch, or why it cannot be used. */
+function _rcxMenuPlayRow(card, pl, key, name, hint, set) {
+    let mark = "";
+    pl.fits || (hint = "Not available: this game version is not the one it was made for. An update of the mod brings it back.", mark = "rcx-gs-warn");
+    pl.fits && pl.broken[key] && (hint = "Switched itself off after an error (" + pl.broken[key] + "). Switch it on again to retry.", mark = "rcx-gs-warn");
+    const ctl = _rcxMenuRow(card, name, hint, mark);
+    pl.fits || ctl.parentNode.classList.add("rcx-gs-lock");
+    _switch(ctl, pl.fits && pl[key] && !pl.broken[key], set);
+}
+
 function _rcxMenuUpdateText(u) {
     switch (u.state) {
         case "checking": return "Checking...";
@@ -80,7 +92,7 @@ function _rcxMenuPage(e) {
     head.innerHTML = "", body.innerHTML = "", body.scrollTop = top;
     const titles = _el2("div", "gs-h-titles", _el2("div", "gs-h-row", head));
     _el2("div", "gs-h1", titles).textContent = _RCX_GS_NAME;
-    _el2("div", "gs-h-sub", titles).textContent = "Mod for the research screen. Changes here are saved straight away.";
+    _el2("div", "gs-h-sub", titles).textContent = _RCX_GS_ABOUT;
 
     /* what the mod does */
     const card = _card(body);
@@ -94,6 +106,16 @@ function _rcxMenuPage(e) {
     const side = _rcxMenuRow(card, "Device list on the left", "In the device view the list on the left shows the devices. Off: small device buttons above the cards instead.",
                              st.active ? "" : "rcx-gs-dis");
     _switch(side, st.side, v => { _rcxSetSide(v), _rcxMenuSaved(); });
+
+    /* the helpers while a game is played */
+    const card3 = _card(body), pl = st.play;
+    card3.classList.add("rcx-gs-next");
+    _rcxMenuPlayRow(card3, pl, "auto", "Auto-renew research investing",
+                    "When a research investment runs out, the same amount is invested again for 30 days, if the money is there. Also switchable in the research lab.",
+                    v => { _rcxSetAuto(v), _rcxMenuSaved(); });
+    _rcxMenuPlayRow(card3, pl, "quiet", "Quiet news",
+                    "News no longer stops the game with a window: it shows as a note at the bottom right and stays in the news list. Reviews, awards, hints and anything with a choice still open their window.",
+                    v => { _rcxSetQuiet(v), _rcxMenuSaved(); });
 
     /* where it comes from, and newer versions */
     const card2 = _card(body);

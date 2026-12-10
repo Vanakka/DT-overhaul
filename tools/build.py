@@ -7,8 +7,10 @@
           repository, never the game's text.
           The research page is watched as a whole: every function of the game's script between
           the two given pieces of text (the start and the end of its research-page code) is
-          recorded, whether the pack names it or not. The settings page is watched by the
-          functions the pack names.
+          recorded, whether the pack names it or not. The settings page and the helpers of the
+          game day are watched by the functions the pack names. The helpers also depend on the
+          game's event sheets, which are data, not script: for those the version and the export
+          time the game's data.json states are recorded, and compared when a game runs.
             python -I build.py needs --assets <original assets.dat> --game 1.7.0
                                      --research-from <text> --research-to <text>
 
@@ -60,16 +62,20 @@ def pack_files():
     return names
 
 
+GROUPS = ("research", "menu", "play")
+
+
 def group_of(filename):
-    """Sources whose name starts with 2 belong to the settings page, all others to the research page."""
-    return "menu" if filename.startswith("2") else "research"
+    """Sources whose name starts with 2 belong to the settings page, with 3 to the helpers of the
+    game day, all others to the research page."""
+    return "menu" if filename.startswith("2") else "play" if filename.startswith("3") else "research"
 
 
 def uses():
     """group -> sorted names of the game that the group's sources mention: anything starting with an
     underscore that is not one of the pack's own _rcx/_RCX names, and whatever an also-needs comment
     lists (functions the pack never calls itself but whose results it depends on)."""
-    out = {"research": set(), "menu": set()}
+    out = {g: set() for g in GROUPS}
     for name in pack_files():
         text = read(os.path.join(PACK_DIR, name))
         for ident in IDENT.findall(text):
@@ -98,8 +104,35 @@ def game_script(args):
     return js
 
 
+def game_data(args):
+    """What the game's data.json says about itself: the project's version and the moment it was
+    exported. The game engine hands both to scripts (runtime.projectVersion, runtime.exportDate),
+    so the pack can tell at no cost whether the event sheets are the ones it was made for."""
+    if args.assets:
+        with gamefile.Bundle(args.assets) as b:
+            raw = b.read(b.member("data.json"))
+    elif args.data_json:
+        with open(args.data_json, "rb") as f:
+            raw = f.read()
+    else:
+        raise SystemExit("with --game-js, also give --data-json (the data.json of the same game build)")
+    try:
+        project = json.loads(raw.decode("utf-8"))["project"]
+        version, exported = project[16], project[36]
+    except (ValueError, KeyError, IndexError, TypeError) as e:
+        raise SystemExit("data.json is not laid out the way it was: %s" % e)
+    if not isinstance(version, str) or not re.fullmatch(VERSION, version):
+        raise SystemExit("data.json: no project version where it was (found %r)" % (version,))
+    if isinstance(exported, bool) or not isinstance(exported, int) or not 10 ** 12 < exported < 10 ** 13:
+        raise SystemExit("data.json: no export time where it was (found %r)" % (exported,))
+    if version != args.game:
+        raise SystemExit("data.json says this is game version %s, not %s" % (version, args.game))
+    return {"version": version, "exported": exported, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
 def cmd_needs(args):
     js = game_script(args)
+    data = game_data(args)
 
     def once(text, what):
         i = js.find(text)
@@ -126,8 +159,10 @@ def cmd_needs(args):
 
     used = uses()
     raw = js.encode("utf-8")
-    out = {"game": args.game, "uses": used, "research": {}, "menu": {}, "added": {},
+    out = {"game": args.game, "uses": used, "research": {}, "menu": {}, "play": {}, "added": {},
            "whole": {"from": args.research_from, "to": args.research_to, "functions": len(whole)},
+           # the event sheets the helpers of the game day were made for (see game_data)
+           "data": data,
            # lets tools/install.py say "this is exactly the untouched script of that game build"
            "script": {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}}
     everything = None
@@ -163,15 +198,16 @@ def cmd_needs(args):
             if t is None:
                 raise SystemExit("%s is not in the game's script as exactly one function" % name)
             out[group][name] = gamefile.fingerprint(t)
-    top_level_check(js, sorted(set(used["research"]) | set(used["menu"]) | set(out["research"]) | set(out["menu"])))
+    top_level_check(js, sorted(set().union(*(used[g] for g in GROUPS), *(out[g] for g in GROUPS))))
     os.makedirs(NEEDS_DIR, exist_ok=True)
     path = os.path.join(NEEDS_DIR, args.game + ".json")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1, sort_keys=True)
         f.write("\n")
     print("wrote", path)
-    for group in ("research", "menu"):
+    for group in GROUPS:
         print("  %-8s %3d functions checked, %3d names used" % (group, len(out[group]), len(used[group])))
+    print("  data.json: version %s, exported %d (%d bytes)" % (data["version"], data["exported"], data["bytes"]))
     outside = sorted(n for n in out["research"] if n not in set(whole))
     print("  research-page code: %d functions between the marks; named by the pack from elsewhere: %s"
           % (len(whole), ", ".join(outside) or "none"))
@@ -195,7 +231,7 @@ def top_level_check(js, names):
 
 def load_needs():
     used = uses()
-    sets = {"research": [], "menu": []}
+    sets = {g: [] for g in GROUPS}
     files = sorted(n for n in os.listdir(NEEDS_DIR) if n.endswith(".json")) if os.path.isdir(NEEDS_DIR) else []
     if not files:
         raise SystemExit("no game build recorded yet: run `build.py needs` first")
@@ -207,8 +243,13 @@ def load_needs():
                              % (n, d.get("game")))
         if not d.get("whole"):
             raise SystemExit("%s does not watch the research page as a whole: run `build.py needs` again for game %s" % (n, d.get("game")))
+        data = d.get("data") or {}
+        if not isinstance(data.get("version"), str) or not isinstance(data.get("exported"), int):
+            raise SystemExit("%s does not say which data.json it was made for: run `build.py needs` again for game %s" % (n, d.get("game")))
         for g in sets:
             sets[g].append({"game": d["game"], "fns": d[g]})
+        # the helpers of the game day also compare what the running game says about its data
+        sets["play"][-1]["data"] = {"version": data["version"], "exported": data["exported"]}
     return sets
 
 
@@ -308,6 +349,7 @@ def main():
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--assets", help="an original www/assets.dat of the game")
     g.add_argument("--game-js", help="scripts/c3main.js taken out of an original assets.dat")
+    p.add_argument("--data-json", help="with --game-js: the data.json of the same game build")
     p.add_argument("--game", required=True, help="what to call this game build, e.g. 1.7.0")
     p.add_argument("--research-from", required=True, help="text at the start of the game's research-page code")
     p.add_argument("--research-to", required=True, help="text right after the end of that code")

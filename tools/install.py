@@ -170,15 +170,15 @@ def fit_lines(base_js):
     exact = exact_build(base_js)
     lines = ["game      the game's own script is exactly that of game build " + exact if exact
              else "game      the game's own script is not one that was recorded for the mod"]
-    for group, what in (("research", "research page"), ("menu", "settings page")):
-        game, miss = gamefile.check_fit(base_js, [{"game": b["game"], "fns": b[group]} for b in known])
+    for group, what in (("research", "research page"), ("menu", "settings page"), ("play", "helpers while playing")):
+        game, miss = gamefile.check_fit(base_js, [{"game": b["game"], "fns": b.get(group, {})} for b in known])
         if game:
             lines.append("          %s: fits game build %s" % (what, game))
         else:
             lines.append("          %s: NOT a game build the mod was made for (%d functions differ: %s%s)"
                          % (what, len(miss), ", ".join(miss[:6]), ", ..." if len(miss) > 6 else ""))
-            lines.append("          -> the mod keeps this part switched off until a version for this game build is out"
-                         if group == "research" else "          -> the mod's page will not be in the game's settings")
+            lines.append("          -> the mod's page will not be in the game's settings" if group == "menu"
+                         else "          -> the mod keeps this part switched off until a version for this game build is out")
     return lines
 
 
@@ -269,7 +269,7 @@ def cmd_install(args):
     data = gamefile.with_loader(base, block).encode("utf-8")
     digest = replace_script(assets, source, data)
     print("done      the loader is in the game file  (sha256 %s)" % digest)
-    print("          Start the game: Settings -> Mods -> Device Tycoon overhaul.")
+    print("          Start the game: Settings -> Mods -> Device Tycoon Overhaul.")
 
 
 def cmd_uninstall(args):

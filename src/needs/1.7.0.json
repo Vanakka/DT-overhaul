@@ -1,5 +1,11 @@
 {
  "added": {},
+ "data": {
+  "bytes": 50781152,
+  "exported": 1794814335327,
+  "sha256": "235f8d685292af41c71c01233087a3bfb0625323f4c4f1fbaa5f9695c18d920a",
+  "version": "1.7.0"
+ },
  "game": "1.7.0",
  "menu": {
   "_card": [
@@ -49,6 +55,28 @@
   "initGameSettingsPage": [
    701,
    "0a616d583a253d"
+  ]
+ },
+ "play": {
+  "_saveToastTexts": [
+   253,
+   "06c6897d1b733d"
+  ],
+  "financeRecord": [
+   127,
+   "18c71799f4627e"
+  ],
+  "showOfficeNotification": [
+   321,
+   "1db1842829729c"
+  ],
+  "socialQueueThemeEvent": [
+   514,
+   "03bbcfba6ca120"
+  ],
+  "tickSoftwareEarnings": [
+   1778,
+   "1b9049f378db33"
   ]
  },
  "research": {
@@ -365,6 +393,13 @@
    "_switch",
    "_syncFooter",
    "initGameSettingsPage"
+  ],
+  "play": [
+   "_saveToastTexts",
+   "financeRecord",
+   "showOfficeNotification",
+   "socialQueueThemeEvent",
+   "tickSoftwareEarnings"
   ],
   "research": [
    "_CATEGORY_ROWS",

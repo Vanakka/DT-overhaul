@@ -1,0 +1,162 @@
+/* While a game is played: what the mod does once per game day.
+
+   Two helpers live here: research investing that renews itself (31-invest.js) and news that comes
+   as notes instead of windows (32-news.js). Both are off until the player switches them on.
+
+   The game counts its days in an event sheet. Every day that sheet calls a row of the game's own
+   script functions, one after the other; the last of them is tickSoftwareEarnings. As on the
+   research page, that function is not rewritten: it is kept and still called. A function of the
+   mod stands in its place, calls the game's own one and then lets the helpers do their part. While
+   no helper is switched on, the game's function is in its place, untouched.
+
+   What the helpers rely on is mostly not script but event sheets: the order of the day's steps,
+   what the rows of an array mean. That cannot be compared function by function. Instead the game's
+   own record of when it was exported is compared with that of the game build the helpers were made
+   for (tools/build.py reads it out of the game's data and puts it into _RCX_NEEDS). Another export
+   is another game: the helpers stay off and the settings page says so.
+
+   Functions of the game that these sources call or stand in for:
+   also-needs: tickSoftwareEarnings showOfficeNotification financeRecord socialQueueThemeEvent */
+var _RCX_PLAY_STORE = "dt.overhaul.game.v1",
+    /* the two switches */
+    _rcxAuto = false, _rcxQuiet = false, _rcxPlayPrefsLoaded = false,
+    /* the game's own function while the mod's stands in its place */
+    _rcxDayOrig = null,
+    /* the game builds whose script functions are the ones in this game; whether the game that is
+       running is one of those builds (null: no game is running yet, so not known) */
+    _rcxPlaySets = [], _rcxPlayData = null,
+    /* a helper that failed stays off for the rest of this run of the game: helper -> what went wrong */
+    _rcxPlayBroken = { auto: "", quiet: "" },
+    /* the running game, once the mod listens to it */
+    _rcxPlayWired = null;
+
+function _rcxPlayLoadPrefs() {
+    if (_rcxPlayPrefsLoaded) return;
+    _rcxPlayPrefsLoaded = true;
+    try {
+        const raw = "undefined" != typeof localStorage ? localStorage.getItem(_RCX_PLAY_STORE) : null,
+              p = raw ? JSON.parse(raw) : null;
+        if (!p) return;
+        "boolean" == typeof p.auto && (_rcxAuto = p.auto);
+        "boolean" == typeof p.quiet && (_rcxQuiet = p.quiet);
+    } catch (e) {}
+}
+
+function _rcxPlaySavePrefs() {
+    try { localStorage.setItem(_RCX_PLAY_STORE, JSON.stringify({ v: 1, auto: _rcxAuto, quiet: _rcxQuiet })); } catch (e) {}
+}
+
+/* Called once at the start: which of the game builds the mod knows have exactly this game's script
+   functions. The answer of _rcxCheck is for the settings page (it names what differs). */
+function _rcxPlayCheck(sets) {
+    _rcxPlaySets = (sets || []).filter(s => _rcxCheck([s]).ok);
+    return _rcxCheck(sets);
+}
+
+/* The running game: the engine's own interface for scripts, which the game puts there itself. */
+function _rcxRuntime() {
+    const rt = globalThis.runtime;
+    return rt && rt.globalVars && rt.objects && "function" == typeof rt.callFunction ? rt : null;
+}
+
+/* Is the game that is running one of the builds the helpers were made for? null while no game runs. */
+function _rcxPlayDataFit() {
+    if (null !== _rcxPlayData) return _rcxPlayData;
+    const rt = _rcxRuntime();
+    if (!rt) return null;
+    let version = "", exported = NaN;
+    try { version = String(rt.projectVersion), exported = rt.exportDate.getTime(); } catch (e) {}
+    return _rcxPlayData = _rcxPlaySets.some(s => !!s.data && s.data.version === version && s.data.exported === exported);
+}
+
+/* Can the helpers work in this game? Not known (null) counts as yes until a game runs. */
+function _rcxPlayAble() {
+    return !!(_rcxFit && _rcxFit.play.ok) && !1 !== _rcxPlayDataFit();
+}
+
+/* What the settings page shows of the helpers. */
+function _rcxPlayState() {
+    return {
+        fits: _rcxPlayAble(), auto: _rcxAuto, quiet: _rcxQuiet, hooked: !!_rcxDayOrig,
+        broken: { auto: _rcxPlayBroken.auto, quiet: _rcxPlayBroken.quiet }
+    };
+}
+
+/* The two switches. Switching one on again after it failed is how the player retries. */
+function _rcxSetAuto(v) {
+    _rcxPlayLoadPrefs(), _rcxAuto = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.auto = "", _rcxInvestShort = !1, _rcxPlaySync();
+}
+
+function _rcxSetQuiet(v) {
+    _rcxPlayLoadPrefs(), _rcxQuiet = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.quiet = "", _rcxNewsDay = NaN, _rcxPlaySync();
+}
+
+/* The mod's function stands in for the game's only while a helper is switched on and able to work. */
+function _rcxPlaySync() {
+    const want = _rcxPlayAble() && (_rcxAuto && !_rcxPlayBroken.auto || _rcxQuiet && !_rcxPlayBroken.quiet);
+    want ? _rcxDayOrig || (_rcxDayOrig = tickSoftwareEarnings, tickSoftwareEarnings = _rcxDay)
+         : _rcxDayOrig && (tickSoftwareEarnings = _rcxDayOrig, _rcxDayOrig = null, _rcxNewsDay = NaN);
+}
+
+/* The mod listens to the running game for two things: every frame, to show its switch in the research
+   lab (33-invest-ui.js), and whenever the game changes its screen (32-news.js). There is no game to
+   listen to yet when the mod starts, so this looks again every second until there is one. */
+function _rcxPlayWire() {
+    if (_rcxPlayWired || !_rcxFit || !_rcxFit.play.ok) return;
+    const rt = _rcxRuntime();
+    if (!rt || "function" != typeof rt.addEventListener) return void setTimeout(_rcxPlayWire, 1e3);
+    /* another build of the game than the helpers were made for: nothing is connected */
+    if (!_rcxPlayDataFit()) return void _rcxPlaySync();
+    try {
+        rt.addEventListener("tick", _rcxArTick);
+        rt.addEventListener("beforeanylayoutend", _rcxArHide);
+        rt.addEventListener("beforeanylayoutstart", _rcxNewsOnLayout);
+        _rcxPlayWired = rt;
+    } catch (err) { console.warn("[DT overhaul] could not listen to the game", err); }
+}
+
+/* Stands in for the game's tickSoftwareEarnings: the game's own function first, with whatever it
+   was given and whatever it returns or throws; then the helpers, which never throw into the game. */
+function _rcxDay() {
+    const own = _rcxDayOrig, r = own ? own.apply(this, arguments) : void 0;
+    try { _rcxDayStep(); } catch (err) { console.warn("[DT overhaul] the helpers of the game day failed", err); }
+    return r;
+}
+
+function _rcxDayStep() {
+    const rt = _rcxRuntime();
+    if (!rt) return;
+    /* another build of the game than the helpers were made for: step aside, for good */
+    if (!_rcxPlayDataFit()) return void _rcxPlaySync();
+    const day = Number(rt.globalVars.DayTotal);
+    if (!Number.isFinite(day)) return;
+    _rcxHelper("auto", _rcxAuto, () => _rcxInvestStep(rt));
+    _rcxHelper("quiet", _rcxQuiet, () => _rcxNewsStep(rt, day));
+}
+
+function _rcxHelper(name, on, step) {
+    if (!on || _rcxPlayBroken[name]) return;
+    try { step(); } catch (err) { _rcxPlayBreak(name, err); }
+}
+
+/* A helper failed: it is off until the player switches it on again or the game is started again.
+   The other one goes on; with none left the game's own function is back in its place. */
+function _rcxPlayBreak(name, err) {
+    _rcxPlayBroken[name] = String(err && err.message || err).slice(0, 200) || "error";
+    console.warn("[DT overhaul] " + ("auto" === name ? "auto-renew of research investing" : "quiet news") + " switched off after an error", err);
+    _rcxPlaySync();
+    try { _rcxChanged(); } catch (e) {}
+}
+
+/* One of the game's arrays (they are objects of the game engine, one instance each). */
+function _rcxArr(rt, name) {
+    const type = rt.objects[name], inst = type && "function" == typeof type.getFirstInstance ? type.getFirstInstance() : null;
+    if (!inst || "function" != typeof inst.getAt || "function" != typeof inst.setAt || "function" != typeof inst.setSize)
+        throw new Error("the game has no array called " + name);
+    return inst;
+}
+
+/* A sum of money the way the game writes it: $1 000 000. */
+function _rcxMoney(n) {
+    return "$" + String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}

@@ -1,15 +1,25 @@
 # DT overhaul
 
-A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). So far it overhauls the research screen:
+A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). It overhauls the research screen and adds two helpers for playing. More changes will follow in future versions.
+
+The research screen:
 
 - **Device view**: pick a device (Smartphone, Laptop, Console, ...) in the list on the left and see every research item that device uses, from all categories at once, grouped by category.
 - **Sections and counters**: available, not yet available and researched items are kept apart, with a count of each in the top bar.
 - **Sorting**: the game's order, by cost, or by name.
 - **Compact list** next to the game's cards.
-- **A page in the game's settings** (Settings → Mods → Device Tycoon overhaul) to switch the research page overhaul or the device list on and off, see the version, and look for updates.
+
+Helpers while playing, both off until you switch them on:
+
+- **Auto-renew of research investing**: when a research investment has run out, the same amount is invested again for 30 days, if the money is there. The switch is in the research lab (bottom right, and in the investing window) and on the mod's settings page.
+- **Quiet news**: news no longer stops the game with a window. It shows as a note at the bottom right and stays in the news list. Reviews, awards, hints and anything with a choice still open their window.
+
+The mod itself:
+
+- **A page in the game's settings** (Settings → Mods → Device Tycoon Overhaul) to switch each part on and off, see the version, and look for updates.
 - **Updates from this repository**: the mod looks here for a newer version and uses it from the next start of the game.
 
-Prices, unlock rules and the purchase itself are the game's own. The mod only changes how the page is laid out.
+On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. The two helpers are described [further down](#the-helpers-while-playing).
 
 This is an unofficial mod. It is not made or supported by the game's developer, and this repository contains none of the game's code or assets.
 
@@ -27,7 +37,7 @@ python -I tools\install.py install "C:\Program Files (x86)\Steam\steamapps\commo
 
 Use your own game folder: in Steam, right-click the game → Manage → Browse local files.
 
-4. Start the game. The mod's page is under Settings → Mods → Device Tycoon overhaul.
+4. Start the game. The mod's page is under Settings → Mods → Device Tycoon Overhaul.
 
 To see what is in the game file without changing anything:
 
@@ -45,7 +55,7 @@ It writes the new `assets.dat` next to the old one, reads it back, compares it w
 
 When Steam updates the game or verifies its files, it replaces `www\assets.dat` and the loader is gone. Run the install command again.
 
-If the update changed the game's research screen, the mod notices at the start of the game and stays switched off rather than guess; the page in the settings says so. It comes back with a version of the mod made for the new game version.
+If the update changed the game's research screen, the mod notices at the start of the game and stays switched off rather than guess; the page in the settings says so. It comes back with a version of the mod made for the new game version. The two helpers are stricter: they work only with the exact game build they were made for, so after any game update they stay off until a version of the mod for that build is out.
 
 ### Uninstall
 
@@ -55,7 +65,7 @@ python -I tools\install.py uninstall "C:\Program Files (x86)\Steam\steamapps\com
 
 This takes the loader out again and gives back `assets.dat` exactly as it was. Steam's "Verify integrity of game files" does the same.
 
-The mod's choices stay in the game's local storage (keys starting with `dtmod.` and `dt.researchOverhaul`); they are a few hundred bytes and do nothing without the mod.
+The mod's choices stay in the game's local storage (keys starting with `dtmod.`, `dt.researchOverhaul` and `dt.overhaul.game`); they are a few hundred bytes and do nothing without the mod.
 
 ### Coming from an earlier version
 
@@ -67,13 +77,39 @@ The mod's choices stay in the game's local storage (keys starting with `dtmod.` 
 python -I tools\install.py install "<game folder>" --original "<untouched assets.dat>"
 ```
 
+## The helpers while playing
+
+Both are switched off until you switch them on, and each can be switched off again at any time. They work with game build 1.7.0 only; with any other build they are not available and the mod's settings page says so.
+
+### Auto-renew of research investing
+
+In the research lab you can invest 1 to 25 million for 30 days, and the game makes you buy it again by hand every time it runs out. With auto-renew on:
+
+- On the first day after an investment has run out, the same amount is invested again for 30 days. No day is lost in between.
+- It does what the game's own invest button does: the amount leaves your budget, and the game's cash sound, its post in the social feed and its entry under research in the finance statistics follow. A note at the bottom right says "Research investing renewed".
+- Without enough money nothing is bought. One note says so, and the mod tries again every day until the money is there.
+- It only repeats. The first investment and its amount are yours.
+- To change the amount, switch auto-renew off, let the running investment end, invest the new amount, and switch it on again. The game does not open its investing window while an investment is running.
+
+The switch is at the bottom right of the research lab, in the investing window under the amounts, and on the mod's settings page. All three are the same switch.
+
+### Quiet news
+
+The game announces each piece of news (a new technology, a new connector, ...) in a window that stops time until you press OK. At high game speed that is a window every few seconds. With quiet news on:
+
+- News arrives as a note at the bottom right on the day it happens, and the game keeps running. Several items due on the same day all arrive.
+- Every item is still in the game's news list.
+- Windows that are not news are left alone: reviews, awards, events with a choice, the bank, tutorial hints.
+
+The game's own Settings → Assistant notifications can also switch news windows off, item by item. Quiet news does not change those switches. While it is on, news whose window is switched off there arrives as a note on its day too.
+
 ## Updates
 
 A few seconds after the game has started, and at most once every ten minutes, the loader fetches
 
 `https://raw.githubusercontent.com/Vanakka/DT-overhaul/main/release/latest.json`
 
-If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 70 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
+If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 100 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
 
 What is sent: two plain downloads from GitHub. Nothing about you, your save or your game is sent. GitHub sees your IP address, as with any download.
 
@@ -85,8 +121,9 @@ Updates cover the mod's package only. A change to the loader itself needs the in
 
 - **Loader** (`src/host.js`, built into `release/loader.js`): a small block at the end of the game's script. It starts the package built into it or a newer downloaded one, and looks for updates. By itself it changes nothing of the game.
 - **Package** (`src/pack/`, built into `release/dt-overhaul-<version>.json`): the mod. It does not replace the game's functions. It puts its own in front of six of them (four of the research page, two of the settings screen), calls the originals and rearranges what they drew. Switching the mod off puts the originals back.
-- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected.
-- **If something goes wrong while playing**: an error inside the mod puts the game's own functions back at once and the page is drawn again by the game alone. The settings page says what happened; switching the mod on again retries.
+- **The helpers** hang on one more function, one the game calls once per game day. The mod's function calls the game's first and then does the day's work of whichever helper is on. It is only there while a helper is switched on; with both off the game's function is back in its place. The switch in the research lab is an element of the mod's own, laid over the game's picture and moved with it.
+- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected. For the helpers it compares five more functions, and also the game's version and export date: they read and write game data (the budget, the investment, the queues of news and windows) whose layout is not part of the script, so they are only connected to the exact game build they were tried with.
+- **If something goes wrong while playing**: an error inside the mod puts the game's own functions back at once and the page is drawn again by the game alone. The settings page says what happened; switching the mod on again retries. A helper that runs into an error switches itself off the same way, without touching the other helper or the game's day.
 
 ## For whoever maintains this
 
@@ -96,7 +133,8 @@ Needs Python 3.8+ and Node 18+.
 VERSION                     version of the package
 src/pack/*.js               the package's sources, put together in file-name order
 src/host.js                 the loader (a template; build.py fills it in)
-src/needs/<game>.json       per game version: names, lengths and checksums of the game's functions the mod depends on
+src/needs/<game>.json       per game version: names, lengths and checksums of the game's functions the mod depends on,
+                            and the version, export date and checksum of the game's data file
 src/public-key.json         public half of the signing key
 release/                    what players and the loader fetch: loader.js, latest.json, the packages
 tools/build.py              needs | pack | host
@@ -121,7 +159,7 @@ Commit `release/` and push to `main`. Players get the package at their next chec
 python -I tools\build.py needs --assets <untouched assets.dat> --game <game version> --research-from "var _container17=null,_onResearch=null" --research-to "var CFG3="
 ```
 
-The two texts mark the start and the end of the research-page code in the game's script. The game's script is a bundle, and the numbers at the end of names such as `_container17` or `_buildCard3` can shift from one game version to the next; if they did, the command says which names it cannot find, and the names in `src/pack` (and the two marks) have to be brought in line before a new package is built. Only names, lengths and checksums are stored, never the game's text.
+The two texts mark the start and the end of the research-page code in the game's script. The game's script is a bundle, and the numbers at the end of names such as `_container17` or `_buildCard3` can shift from one game version to the next; if they did, the command says which names it cannot find, and the names in `src/pack` (and the two marks) have to be brought in line before a new package is built. The command also reads the version and export date out of the game's data file, which the helpers check before they connect. Only names, lengths, checksums and those two values are stored, never the game's text.
 
 **The key.** `tools/sign.mjs keygen` makes a key pair. The private half must never be in this repository. Whoever has it can publish code that runs in every player's game, and without it no update can be published: the only way on is a new key, a new loader, and everybody installing again.
 
