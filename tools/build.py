@@ -39,7 +39,7 @@ import gamefile  # noqa: E402
 ROOT = os.path.dirname(HERE)
 PACK_DIR = os.path.join(ROOT, "src", "pack")
 NEEDS_DIR = os.path.join(ROOT, "src", "needs")
-PACK_ID = "research-overhaul"
+PACK_ID = gamefile.MOD_ID
 HOST_LEVEL = 1
 IDENT = re.compile(r"(?<![\w$.])(_[A-Za-z][\w$]*)")
 # inside a comment of a pack source, more of the game to watch:  also-needs: name name ... */
@@ -217,7 +217,7 @@ def assemble(version):
     for name in pack_files():
         parts.append("/* ---- %s ---- */\n%s" % (name, read(os.path.join(PACK_DIR, name)).rstrip("\n")))
     body = "\n\n".join(parts)
-    for mark, value in (("__PACK_VERSION__", version),
+    for mark, value in (("__PACK_ID__", PACK_ID), ("__PACK_VERSION__", version),
                         ("__PACK_NEEDS__", json.dumps(load_needs(), sort_keys=True, separators=(",", ":")))):
         if body.count(mark) != 1:
             raise SystemExit("expected %s exactly once in the sources" % mark)

@@ -68,8 +68,8 @@ function _rcxSetSide(v) {
 function _rcxBoot() {
     _rcxLoadPrefs();
     _rcxFit = { research: _rcxCheck(_RCX_NEEDS.research), menu: _rcxCheck(_RCX_NEEDS.menu) };
-    _rcxFit.research.ok || console.warn("[Research mod] not switched on: these game functions are not the ones it was made for:", _rcxFit.research.miss.join(", "));
-    _rcxFit.menu.ok || console.warn("[Research mod] no settings page: these game functions are not the ones it was made for:", _rcxFit.menu.miss.join(", "));
+    _rcxFit.research.ok || console.warn("[DT overhaul] research page not switched on: these game functions are not the ones it was made for:", _rcxFit.research.miss.join(", "));
+    _rcxFit.menu.ok || console.warn("[DT overhaul] no settings page: these game functions are not the ones it was made for:", _rcxFit.menu.miss.join(", "));
     try {
         _rcxFit.research.ok && _rcxOn && _rcxInstall();
         _rcxFit.menu.ok && _rcxMenuInstall();
@@ -81,5 +81,5 @@ function _rcxBoot() {
     /* should the research screen be open already, it is drawn again with the mod */
     _rcxOrig && _rcxRedraw();
     try { _rcxHost.onChange(_rcxChanged); } catch (e) {}
-    return { id: "research-overhaul", version: _RCX_VERSION, state: _rcxState, setOn: _rcxSetOn, setSide: _rcxSetSide };
+    return { id: "__PACK_ID__", version: _RCX_VERSION, state: _rcxState, setOn: _rcxSetOn, setSide: _rcxSetSide };
 }

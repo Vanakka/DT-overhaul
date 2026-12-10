@@ -25,6 +25,10 @@ SCRIPT = "scripts/c3main.js"
 ENTRY_FIXED = 37
 CHUNK = 8 << 20
 
+# this mod's id: in the name of its packs, in its loader's first line, in what it keeps in the game's local storage
+MOD_ID = "dt-overhaul"
+# what the mod was called before (version 1.3.0); install.py replaces such a loader with this one
+EARLIER_IDS = ("research-overhaul",)
 # the loader block that install.py adds to the end of the script (see src/host.js)
 BEGIN = "/*dtmod-host:begin "
 END = "/*dtmod-host:end*/"

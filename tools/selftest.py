@@ -43,9 +43,10 @@ def container(members, stored=None, header=b"c3ab" + bytes(range(1, 13))):
     return header + b"fdir" + struct.pack(">Q", len(d)) + d + b"blob" + struct.pack(">Q", len(blob)) + blob
 
 
-def loader(version):
-    return ('%s1 research-overhaul %s*/\nvar __dtmodEval__ = function (c) { return eval(c); };\n'
-            '(function () { var BASE = "https://example.invalid/release/"; })();\n%s\n' % (gamefile.BEGIN, version, gamefile.END)).encode("ascii")
+def loader(version, mod_id=gamefile.MOD_ID):
+    return ('%s1 %s %s*/\nvar __dtmodEval__ = function (c) { return eval(c); };\n'
+            '(function () { var BASE = "https://example.invalid/release/"; })();\n%s\n'
+            % (gamefile.BEGIN, mod_id, version, gamefile.END)).encode("ascii")
 
 
 class Run:
@@ -117,6 +118,20 @@ def main():
         code, out = t.tool("uninstall", game)
         t.check("uninstall again: nothing to do", code == 0 and "nothing to do" in out and get(assets) == original, out)
 
+        # the loader this mod had under its earlier name is replaced, or taken out, like its own
+        for earlier in gamefile.EARLIER_IDS:
+            was = container([(n, (b + b"\n" + loader("1.3.0", earlier)) if n == gamefile.SCRIPT else b) for n, b in MEMBERS], order)
+            put(assets, was)
+            code, out = t.tool("status", game)
+            t.check("status says it is the mod under its earlier name (%s)" % earlier,
+                    code == 0 and "loader of " + earlier in out and "earlier name" in out and get(assets) == was, out)
+            code, out = t.tool("install", game, "--loader", l1)
+            t.check("install over the earlier name's loader: the same file as an install on the untouched one",
+                    code == 0 and get(assets) == installed, out)
+            put(assets, was)
+            code, out = t.tool("uninstall", game)
+            t.check("uninstall of the earlier name's loader gives back the file byte for byte", code == 0 and get(assets) == original, out)
+
         # a file left over from an interrupted run is not in the way
         put(assets + ".dtmod-new", b"left over")
         code, out = t.tool("install", game, "--loader", l1)
@@ -169,7 +184,7 @@ def main():
         # loaders that are not loaders
         put(assets, original)
         bad = os.path.join(tmp, "bad.js")
-        for what, data in (("a loader of another mod", loader("1.3.0").replace(b"research-overhaul", b"something-else")),
+        for what, data in (("a loader of another mod", loader("1.3.0").replace(gamefile.MOD_ID.encode("ascii"), b"something-else")),
                            ("a loader without its end mark", loader("1.3.0").replace(gamefile.END.encode(), b"")),
                            ("a loader with text before its begin mark", b"var a=1;\n" + loader("1.3.0")),
                            ("a loader that is not ASCII", loader("1.3.0").replace(b"var BASE", "var é, BASE".encode("utf-8")))):

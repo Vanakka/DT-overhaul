@@ -10,6 +10,8 @@
    is checked before the page is connected (see 90-main.js):
    also-needs: initGameSettingsPage _renderAll2 _maskIcon _syncFooter */
 var _RCX_GS_PAGE = "rcx-research", _rcxMenuOrig = null,
+    /* the mod's name in the game: its entry in the list and the title of its page */
+    _RCX_GS_NAME = "Device Tycoon overhaul",
     /* two sliders: the entry's icon in the list */
     _RCX_GS_ICON = "M3 6h10v2H3V6zm14 0h4v2h-4V6zm-2-2h2v6h-2V4zM3 16h4v2H3v-2zm8 0h10v2H11v-2zm-2-2h2v6H9v-6z";
 
@@ -39,7 +41,7 @@ function _rcxNav() {
         const nav = _container15.querySelector("#gs-nav");
         if (!nav || nav.querySelector('[data-page="' + _RCX_GS_PAGE + '"]')) return;
         _el2("div", "gs-nav-group", nav).textContent = "Mods";
-        _navItem(nav, _RCX_GS_PAGE, "Research page", { svg: _RCX_GS_ICON }, null);
+        _navItem(nav, _RCX_GS_PAGE, _RCX_GS_NAME, { svg: _RCX_GS_ICON }, null);
         nav.scrollTop = top;
     } catch (err) { _rcxMenuBreak(err); }
 }
@@ -77,7 +79,7 @@ function _rcxMenuPage(e) {
           run = _rcxHost.running() || {}, u = _rcxHost.update();
     head.innerHTML = "", body.innerHTML = "", body.scrollTop = top;
     const titles = _el2("div", "gs-h-titles", _el2("div", "gs-h-row", head));
-    _el2("div", "gs-h1", titles).textContent = "Research page";
+    _el2("div", "gs-h1", titles).textContent = _RCX_GS_NAME;
     _el2("div", "gs-h-sub", titles).textContent = "Mod for the research screen. Changes here are saved straight away.";
 
     /* what the mod does */
@@ -135,7 +137,7 @@ function _rcxMenuInstall() {
 /* The mod's settings page failed: the game's two functions are back, the mod itself goes on. */
 function _rcxMenuBreak(err) {
     if (!_rcxMenuOrig) return;
-    console.warn("[Research mod] its settings page was taken out after an error", err);
+    console.warn("[DT overhaul] its settings page was taken out after an error", err);
     const o = _rcxMenuOrig;
     _rcxMenuOrig = null, _renderNav = o.nav, _renderMain = o.main;
     _page === _RCX_GS_PAGE && (_page = "general");

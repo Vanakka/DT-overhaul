@@ -229,7 +229,7 @@ function _rcxUninstall() {
 function _rcxRedraw() {
     try {
         _container17 && _container17.isConnected && _container17.querySelector("#research-root") && (_renderShell(), _renderContent());
-    } catch (e) { console.warn("[Research mod] the page could not be drawn again", e); }
+    } catch (e) { console.warn("[DT overhaul] the research page could not be drawn again", e); }
 }
 
 /* Something of the mod failed: step aside for the rest of this run of the game. The game's own
@@ -237,7 +237,7 @@ function _rcxRedraw() {
 function _rcxBreak(err) {
     if (_rcxBroken || !_rcxOrig) return;
     _rcxBroken = String(err && err.message || err).slice(0, 200) || "error";
-    console.warn("[Research mod] switched off after an error", err);
+    console.warn("[DT overhaul] research page overhaul switched off after an error", err);
     _rcxUninstall();
     try { _rcxHost && _rcxHost.report && _rcxHost.report("research", _rcxBroken); } catch (e) {}
     try { _rcxChanged(); } catch (e) {}

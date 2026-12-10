@@ -1,12 +1,12 @@
-# Research page overhaul for Devices Tycoon
+# DT overhaul
 
-A mod for the research screen of [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0).
+A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). So far it overhauls the research screen:
 
 - **Device view**: pick a device (Smartphone, Laptop, Console, ...) in the list on the left and see every research item that device uses, from all categories at once, grouped by category.
 - **Sections and counters**: available, not yet available and researched items are kept apart, with a count of each in the top bar.
 - **Sorting**: the game's order, by cost, or by name.
 - **Compact list** next to the game's cards.
-- **A page in the game's settings** (Settings → Mods → Research page) to switch the mod or the device list on and off, see the version, and look for updates.
+- **A page in the game's settings** (Settings → Mods → Device Tycoon overhaul) to switch the research page overhaul or the device list on and off, see the version, and look for updates.
 - **Updates from this repository**: the mod looks here for a newer version and uses it from the next start of the game.
 
 Prices, unlock rules and the purchase itself are the game's own. The mod only changes how the page is laid out.
@@ -27,7 +27,7 @@ python -I tools\install.py install "C:\Program Files (x86)\Steam\steamapps\commo
 
 Use your own game folder: in Steam, right-click the game → Manage → Browse local files.
 
-4. Start the game. The mod's page is under Settings → Mods → Research page.
+4. Start the game. The mod's page is under Settings → Mods → Device Tycoon overhaul.
 
 To see what is in the game file without changing anything:
 
@@ -57,9 +57,11 @@ This takes the loader out again and gives back `assets.dat` exactly as it was. S
 
 The mod's choices stay in the game's local storage (keys starting with `dtmod.` and `dt.researchOverhaul`); they are a few hundred bytes and do nothing without the mod.
 
-### Coming from version 1.0 to 1.2
+### Coming from an earlier version
 
-Those versions were written into the game's script itself and cannot be taken out by a tool. Either let Steam restore the file first ("Verify integrity of game files") and then install, or give the installer an untouched copy of the file to build from:
+**1.3.0** (when the mod was called "Research page overhaul"): run the install command of this version. It replaces the old loader with the new one. The old loader cannot update itself to this version, because the mod's name and address changed.
+
+**1.0 to 1.2**: those versions were written into the game's script itself and cannot be taken out by a tool. Either let Steam restore the file first ("Verify integrity of game files") and then install, or give the installer an untouched copy of the file to build from:
 
 ```powershell
 python -I tools\install.py install "<game folder>" --original "<untouched assets.dat>"
@@ -69,9 +71,9 @@ python -I tools\install.py install "<game folder>" --original "<untouched assets
 
 A few seconds after the game has started, and at most once every ten minutes, the loader fetches
 
-`https://raw.githubusercontent.com/Vanakka/dt-research-overhaul/main/release/latest.json`
+`https://raw.githubusercontent.com/Vanakka/DT-overhaul/main/release/latest.json`
 
-If that names a newer version, it downloads the package (`release/research-overhaul-<version>.json`, about 70 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
+If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 70 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
 
 What is sent: two plain downloads from GitHub. Nothing about you, your save or your game is sent. GitHub sees your IP address, as with any download.
 
@@ -82,7 +84,7 @@ Updates cover the mod's package only. A change to the loader itself needs the in
 ## How it works
 
 - **Loader** (`src/host.js`, built into `release/loader.js`): a small block at the end of the game's script. It starts the package built into it or a newer downloaded one, and looks for updates. By itself it changes nothing of the game.
-- **Package** (`src/pack/`, built into `release/research-overhaul-<version>.json`): the mod. It does not replace the game's functions. It puts its own in front of six of them (four of the research page, two of the settings screen), calls the originals and rearranges what they drew. Switching the mod off puts the originals back.
+- **Package** (`src/pack/`, built into `release/dt-overhaul-<version>.json`): the mod. It does not replace the game's functions. It puts its own in front of six of them (four of the research page, two of the settings screen), calls the originals and rearranges what they drew. Switching the mod off puts the originals back.
 - **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected.
 - **If something goes wrong while playing**: an error inside the mod puts the game's own functions back at once and the page is drawn again by the game alone. The settings page says what happened; switching the mod on again retries.
 
@@ -99,7 +101,7 @@ src/public-key.json         public half of the signing key
 release/                    what players and the loader fetch: loader.js, latest.json, the packages
 tools/build.py              needs | pack | host
 tools/install.py            status | install | uninstall
-tools/gamefile.py           the game's container format, shared by both
+tools/gamefile.py           the game's container format and the mod's id, shared by both
 tools/sign.mjs              keygen | sign | verify
 tools/selftest.py           tries the installer on a small made-up game file
 ```
@@ -108,7 +110,7 @@ tools/selftest.py           tries the installer on a small made-up game file
 
 ```powershell
 python -I tools\build.py pack --key <your private key .pem>
-python -I tools\build.py host --pack release\research-overhaul-<version>.json --base https://raw.githubusercontent.com/Vanakka/dt-research-overhaul/main/release/ --repo Vanakka/dt-research-overhaul
+python -I tools\build.py host --pack release\dt-overhaul-<version>.json --base https://raw.githubusercontent.com/Vanakka/DT-overhaul/main/release/ --repo Vanakka/DT-overhaul
 ```
 
 Commit `release/` and push to `main`. Players get the package at their next check; new installs get it built into the loader. A package that was published is never changed afterwards: raise the version instead.

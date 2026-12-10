@@ -39,7 +39,7 @@ import gamefile  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 NEEDS_DIR = os.path.join(ROOT, "src", "needs")
-MOD_ID = "research-overhaul"
+MOD_ID = gamefile.MOD_ID
 TMP_SUFFIX = ".dtmod-new"
 
 
@@ -136,7 +136,10 @@ class Script:
 
     def describe(self):
         if self.block:
-            return "loader of %s (level %d), built-in pack %s" % (self.info["id"], self.info["level"], self.info["version"])
+            note = "" if self.info["id"] == MOD_ID else \
+                   " - this mod under its earlier name; install replaces it" if self.info["id"] in gamefile.EARLIER_IDS else \
+                   " - not this mod's"
+            return "loader of %s (level %d), built-in pack %s%s" % (self.info["id"], self.info["level"], self.info["version"], note)
         if self.old:
             return "a version of the mod before 1.3 is written into the game's script"
         return "not installed"
@@ -266,7 +269,7 @@ def cmd_install(args):
     data = gamefile.with_loader(base, block).encode("utf-8")
     digest = replace_script(assets, source, data)
     print("done      the loader is in the game file  (sha256 %s)" % digest)
-    print("          Start the game: Settings -> Mods -> Research page.")
+    print("          Start the game: Settings -> Mods -> Device Tycoon overhaul.")
 
 
 def cmd_uninstall(args):
