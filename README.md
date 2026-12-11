@@ -1,6 +1,6 @@
 # DT overhaul
 
-A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). It overhauls the research screen and adds two helpers for playing. More changes will follow in future versions.
+A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). It overhauls the research screen and adds three helpers for playing. More changes will follow in future versions.
 
 The research screen:
 
@@ -9,17 +9,18 @@ The research screen:
 - **Sorting**: the game's order, by cost, or by name.
 - **Compact list** next to the game's cards.
 
-Helpers while playing, both off until you switch them on:
+Helpers while playing, all off until you switch them on:
 
 - **Auto-renew of research investing**: when a research investment has run out, the same amount is invested again for 30 days, if the money is there. The switch is in the research lab (bottom right, and in the investing window) and on the mod's settings page.
 - **Quiet news**: news no longer stops the game with a window. It goes into a small news box at the bottom right of the office, which opens into a list with a click, and stays in the game's news list. Reviews, awards, hints and anything with a choice still open their window.
+- **Compact work counters**: the round counters at the top right of the designers', programmers' and engineers' offices are drawn a fifth smaller, and BUGS sits beside PROGRAMMING instead of below it, where the opened news list no longer covers it.
 
 The mod itself:
 
 - **A page in the game's settings** (Settings → Mods → Device Tycoon Overhaul) to switch each part on and off, see the version, and look for updates.
 - **Updates from this repository**: the mod looks here for a newer version and uses it from the next start of the game.
 
-On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. The two helpers are described [further down](#the-helpers-while-playing).
+On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. The three helpers are described [further down](#the-helpers-while-playing).
 
 This is an unofficial mod. It is not made or supported by the game's developer, and this repository contains none of the game's code or assets.
 
@@ -55,7 +56,7 @@ It writes the new `assets.dat` next to the old one, reads it back, compares it w
 
 When Steam updates the game or verifies its files, it replaces `www\assets.dat` and the loader is gone. Run the install command again.
 
-If the update changed the game's research screen, the mod notices at the start of the game and stays switched off rather than guess; the page in the settings says so. It comes back with a version of the mod made for the new game version. The two helpers are stricter: they work only with the exact game build they were made for, so after any game update they stay off until a version of the mod for that build is out.
+If the update changed the game's research screen, the mod notices at the start of the game and stays switched off rather than guess; the page in the settings says so. It comes back with a version of the mod made for the new game version. The helpers are stricter: they work only with the exact game build they were made for, so after any game update they stay off until a version of the mod for that build is out.
 
 ### Uninstall
 
@@ -79,7 +80,7 @@ python -I tools\install.py install "<game folder>" --original "<untouched assets
 
 ## The helpers while playing
 
-Both are switched off until you switch them on, and each can be switched off again at any time. They work with game build 1.7.0 only; with any other build they are not available and the mod's settings page says so.
+All three are switched off until you switch them on, and each can be switched off again at any time. They work with game build 1.7.0 only; with any other build they are not available and the mod's settings page says so.
 
 ### Auto-renew of research investing
 
@@ -110,13 +111,25 @@ The game's own Settings → Assistant notifications can also switch news windows
 
 If the news box runs into an error it takes itself out, and news shows as notes again; the mod's settings page says so, and switching quiet news off and on again retries.
 
+### Compact work counters
+
+In the designers', programmers' and engineers' offices the work that is left stands in round counters at the top right: DESIGN, PROGRAMMING and BUGS, CREATING A BATCH. In the programmers' office BUGS sits below PROGRAMMING, and the opened news list of quiet news covers it. With compact work counters on:
+
+- Every counter is drawn a fifth smaller, its number and its label included.
+- In the programmers' office BUGS sits beside PROGRAMMING instead of below it, both a little higher. The opened news list covers neither.
+- The orbs that fly to PROGRAMMING and BUGS end where those counters are drawn now. How many there are, how big they are and how fast they fly stays the game's.
+- Only the picture changes. The mod sets its places and sizes just before each picture is drawn and puts the game's back right after it, so the game's own animations, its counting and a saved game never see them.
+- Switching it off gives the game's counters back at once.
+
+It works in all eight levels of the three offices and in all of the game's languages; the two labels of the programmers' office stay apart in each. The switch is on the mod's settings page. If the counters are not built the way the mod knows them, it does not touch them and switches itself off, and the settings page says so.
+
 ## Updates
 
 A few seconds after the game has started, and at most once every ten minutes, the loader fetches
 
 `https://raw.githubusercontent.com/Vanakka/DT-overhaul/main/release/latest.json`
 
-If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 100 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
+If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 140 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
 
 What is sent: two plain downloads from GitHub. Nothing about you, your save or your game is sent. GitHub sees your IP address, as with any download.
 
@@ -128,9 +141,10 @@ Updates cover the mod's package only. A change to the loader itself needs the in
 
 - **Loader** (`src/host.js`, built into `release/loader.js`): a small block at the end of the game's script. It starts the package built into it or a newer downloaded one, and looks for updates. By itself it changes nothing of the game.
 - **Package** (`src/pack/`, built into `release/dt-overhaul-<version>.json`): the mod. It does not replace the game's functions. It puts its own in front of six of them (four of the research page, two of the settings screen), calls the originals and rearranges what they drew. Switching the mod off puts the originals back.
-- **The helpers** hang on one more function, one the game calls once per game day. The mod's function calls the game's first and then does the day's work of whichever helper is on. It is only there while a helper is switched on; with both off the game's function is back in its place. The switch in the research lab is an element of the mod's own, laid over the game's picture and moved with it. So is the news box: it is placed by the function the game places its own notes with, it reads the game's news list and keeps none of its own, and "All news" sets the same three values the newspaper in the office's bar of icons sets before it opens the news page.
-- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected. For the helpers it compares ten more functions, and also the game's version and export date: they read and write game data (the budget, the investment, the news list, the queues of news and windows) whose layout is not part of the script, so they are only connected to the exact game build they were tried with.
-- **If something goes wrong while playing**: an error inside the mod puts the game's own functions back at once and the page is drawn again by the game alone. The settings page says what happened; switching the mod on again retries. A helper that runs into an error switches itself off the same way, without touching the other helper or the game's day. The news box is one step smaller still: an error in it takes only the box out, and quiet news goes on with notes.
+- **Auto-renew and quiet news** hang on one more function, one the game calls once per game day. The mod's function calls the game's first and then does the day's work of whichever of the two is on. It is only there while one of them is switched on; with both off the game's function is back in its place. The switch in the research lab is an element of the mod's own, laid over the game's picture and moved with it. So is the news box: it is placed by the function the game places its own notes with, it reads the game's news list and keeps none of its own, and "All news" sets the same three values the newspaper in the office's bar of icons sets before it opens the news page.
+- **Compact work counters** hang on no function of the game. They listen to two events the game's engine offers to scripts: the last step of a frame before its picture is drawn, and the end of a screen. In the first the mod writes the drawn place and size of the counters' parts, and the drawn place of each orb on its way to a counter that was moved, and it writes the game's values back as soon as the picture is drawn. A value somebody else changed in the meantime is left as they set it. The font sizes of a counter's two texts are set once per screen and put back when the screen ends or the switch goes off. The counters' parts are found by the ids they have in the game's data file, and their places and font sizes are compared with what the mod expects before anything is drawn differently.
+- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected. For the helpers it compares ten more functions, and also the game's version and export date: they read and write game data (the budget, the investment, the news list, the queues of news and windows, the parts of the offices' counters) whose layout is not part of the script, so they are only connected to the exact game build they were tried with.
+- **If something goes wrong while playing**: an error inside the mod puts the game's own functions back at once and the page is drawn again by the game alone. The settings page says what happened; switching the mod on again retries. A helper that runs into an error switches itself off the same way, without touching the other helpers or the game's day. The news box is one step smaller still: an error in it takes only the box out, and quiet news goes on with notes.
 
 ## For whoever maintains this
 

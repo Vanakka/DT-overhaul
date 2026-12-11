@@ -117,6 +117,9 @@ function _rcxMenuPage(e) {
                     pl.box ? "The news box was taken out after an error (" + pl.box + "): news shows as notes at the bottom right. Switch off and on again to retry."
                            : "News no longer stops the game with a window: it goes into a news box at the bottom right of the office, which opens with a click. Reviews, awards, hints and anything with a choice still open their window.",
                     v => { _rcxSetQuiet(v), _rcxMenuSaved(); }, pl.box ? "rcx-gs-warn" : "");
+    _rcxMenuPlayRow(card3, pl, "compact", "Compact work counters",
+                    "The round counters at the top right of the designers', programmers' and engineers' offices are drawn a fifth smaller, and BUGS sits beside PROGRAMMING instead of below it, clear of the news box.",
+                    v => { _rcxSetCompact(v), _rcxMenuSaved(); });
 
     /* where it comes from, and newer versions */
     const card2 = _card(body);

@@ -1,8 +1,9 @@
-/* While a game is played: what the mod does once per game day.
+/* While a game is played: what the mod does once per game day, and what it draws differently.
 
-   Two helpers live here: research investing that renews itself (31-invest.js) and news that comes
-   without a window (32-news.js, with its news box in 34-news-box.js). Both are off until the
-   player switches them on.
+   Two helpers of the game day live here: research investing that renews itself (31-invest.js) and
+   news that comes without a window (32-news.js, with its news box in 34-news-box.js). A third
+   helper has nothing to do with the day: compact work counters (35-counters.js) changes how the
+   offices' work counters are drawn. All three are off until the player switches them on.
 
    The game counts its days in an event sheet. Every day that sheet calls a row of the game's own
    script functions, one after the other; the last of them is tickSoftwareEarnings. As on the
@@ -19,15 +20,17 @@
    Functions of the game that these sources call or stand in for:
    also-needs: tickSoftwareEarnings showOfficeNotification financeRecord socialQueueThemeEvent */
 var _RCX_PLAY_STORE = "dt.overhaul.game.v1",
-    /* the two switches */
-    _rcxAuto = false, _rcxQuiet = false, _rcxPlayPrefsLoaded = false,
+    /* the three switches */
+    _rcxAuto = false, _rcxQuiet = false, _rcxCompact = false, _rcxPlayPrefsLoaded = false,
     /* the game's own function while the mod's stands in its place */
     _rcxDayOrig = null,
     /* the game builds whose script functions are the ones in this game; whether the game that is
        running is one of those builds (null: no game is running yet, so not known) */
     _rcxPlaySets = [], _rcxPlayData = null,
     /* a helper that failed stays off for the rest of this run of the game: helper -> what went wrong */
-    _rcxPlayBroken = { auto: "", quiet: "" },
+    _rcxPlayBroken = { auto: "", quiet: "", compact: "" },
+    /* what a helper is called when the console is told that it failed */
+    _RCX_PLAY_NAMES = { auto: "auto-renew of research investing", quiet: "quiet news", compact: "compact work counters" },
     /* the running game, once the mod listens to it */
     _rcxPlayWired = null;
 
@@ -40,11 +43,12 @@ function _rcxPlayLoadPrefs() {
         if (!p) return;
         "boolean" == typeof p.auto && (_rcxAuto = p.auto);
         "boolean" == typeof p.quiet && (_rcxQuiet = p.quiet);
+        "boolean" == typeof p.compact && (_rcxCompact = p.compact);
     } catch (e) {}
 }
 
 function _rcxPlaySavePrefs() {
-    try { localStorage.setItem(_RCX_PLAY_STORE, JSON.stringify({ v: 1, auto: _rcxAuto, quiet: _rcxQuiet })); } catch (e) {}
+    try { localStorage.setItem(_RCX_PLAY_STORE, JSON.stringify({ v: 1, auto: _rcxAuto, quiet: _rcxQuiet, compact: _rcxCompact })); } catch (e) {}
 }
 
 /* Called once at the start: which of the game builds the mod knows have exactly this game's script
@@ -78,20 +82,28 @@ function _rcxPlayAble() {
 /* What the settings page shows of the helpers. */
 function _rcxPlayState() {
     return {
-        fits: _rcxPlayAble(), auto: _rcxAuto, quiet: _rcxQuiet, hooked: !!_rcxDayOrig,
-        broken: { auto: _rcxPlayBroken.auto, quiet: _rcxPlayBroken.quiet },
+        fits: _rcxPlayAble(), auto: _rcxAuto, quiet: _rcxQuiet, compact: _rcxCompact, hooked: !!_rcxDayOrig,
+        broken: { auto: _rcxPlayBroken.auto, quiet: _rcxPlayBroken.quiet, compact: _rcxPlayBroken.compact },
         /* the news box of quiet news: what went wrong, if it was taken out */
-        box: _rcxNbBroken
+        box: _rcxNbBroken,
+        /* compact work counters: how many objects are drawn differently right now, and how many
+           values someone else had changed before they could be put back (none are expected) */
+        redrawn: _rcxCtItems ? _rcxCtItems.size : 0, odd: _rcxCtOdd
     };
 }
 
-/* The two switches. Switching one on again after it failed is how the player retries. */
+/* The three switches. Switching one on again after it failed is how the player retries. */
 function _rcxSetAuto(v) {
     _rcxPlayLoadPrefs(), _rcxAuto = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.auto = "", _rcxInvestShort = !1, _rcxPlaySync();
 }
 
 function _rcxSetQuiet(v) {
     _rcxPlayLoadPrefs(), _rcxQuiet = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.quiet = "", _rcxNewsDay = NaN, _rcxNbReset(), _rcxPlaySync();
+}
+
+/* Takes effect with the next frame the game draws; switched off, the counters are the game's at once. */
+function _rcxSetCompact(v) {
+    _rcxPlayLoadPrefs(), _rcxCompact = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.compact = "", _rcxCtDrop();
 }
 
 /* The mod's function stands in for the game's only while a helper is switched on and able to work. */
@@ -102,9 +114,10 @@ function _rcxPlaySync() {
 }
 
 /* The mod listens to the running game for two things: every frame, to show its switch in the research
-   lab (33-invest-ui.js) and its news box in the offices (34-news-box.js), and whenever the game
-   changes its screen (32-news.js). There is no game to listen to yet when the mod starts, so this
-   looks again every second until there is one. */
+   lab (33-invest-ui.js) and its news box in the offices (34-news-box.js) and, as the frame's last
+   step, to place the work counters (35-counters.js); and whenever the game changes its screen
+   (32-news.js, 35-counters.js). There is no game to listen to yet when the mod starts, so this looks
+   again every second until there is one. */
 function _rcxPlayWire() {
     if (_rcxPlayWired || !_rcxFit || !_rcxFit.play.ok) return;
     const rt = _rcxRuntime();
@@ -116,6 +129,8 @@ function _rcxPlayWire() {
         rt.addEventListener("tick", _rcxNbTick);
         rt.addEventListener("beforeanylayoutend", _rcxArHide);
         rt.addEventListener("beforeanylayoutstart", _rcxNewsOnLayout);
+        rt.addEventListener("tick2", _rcxCtTick);
+        rt.addEventListener("beforeanylayoutend", _rcxCtDrop);
         _rcxPlayWired = rt;
     } catch (err) { console.warn("[DT overhaul] could not listen to the game", err); }
 }
@@ -148,7 +163,7 @@ function _rcxHelper(name, on, step) {
    The other one goes on; with none left the game's own function is back in its place. */
 function _rcxPlayBreak(name, err) {
     _rcxPlayBroken[name] = String(err && err.message || err).slice(0, 200) || "error";
-    console.warn("[DT overhaul] " + ("auto" === name ? "auto-renew of research investing" : "quiet news") + " switched off after an error", err);
+    console.warn("[DT overhaul] " + _RCX_PLAY_NAMES[name] + " switched off after an error", err);
     _rcxPlaySync();
     try { _rcxChanged(); } catch (e) {}
 }
