@@ -22,6 +22,17 @@
           updates at, and the public key. The result is what tools/install.py adds to the game.
             python -I build.py host --pack <pack.json> --base <url ending in /> --repo <owner/name> [--out release/loader.js]
 
+  starter Put the finished loader into src/starter.js. The result is the text file that lies beside
+          the game's program, next to the DLL that hands it to the game's page (src/dll).
+            python -I build.py starter [--loader release/loader.js] [--out release/game-folder/DToverhaul.js]
+
+  dll     Compile src/dll, the small Windows file that hands the starter to the game's page. Needs
+          Microsoft's C++ compiler: Visual Studio, or its free Build Tools, with the part "Desktop
+          development with C++". The same compiler and Windows SDK make the same file again, byte for
+          byte. Only needed after a change in src/dll: a new version of the mod needs a new starter, not
+          a new DLL.
+            python -I build.py dll [--vcvars <path of vcvars64.bat>] [--out release/game-folder/DToverhaul_x64.ext.dll]
+
 Nothing here runs or changes the game.
 """
 import argparse
@@ -29,6 +40,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,6 +55,15 @@ PACK_DIR = os.path.join(ROOT, "src", "pack")
 NEEDS_DIR = os.path.join(ROOT, "src", "needs")
 PACK_ID = gamefile.MOD_ID
 HOST_LEVEL = 1
+# the folder with what a player copies beside the game's program, and the two files in it
+GAME_FOLDER = os.path.join(ROOT, "release", "game-folder")
+DLL_DIR = os.path.join(ROOT, "src", "dll")
+DLL_NAME = "DToverhaul_x64.ext.dll"
+STARTER_NAME = "DToverhaul.js"
+STARTER_LEVEL = 1
+STARTER_BEGIN, STARTER_END = "/*dtmod-starter:begin ", "/*dtmod-starter:end*/"
+# the DLL hands over nothing larger (src/dll/DToverhaul.cpp, kMaxText)
+STARTER_MAX = 8 << 20
 # a name of the game; after a dot it is a property and does not count, after the three dots of a spread it does
 IDENT = re.compile(r"(?<![\w$])(?:(?<!\.)|(?<=\.\.\.))(_[A-Za-z][\w$]*)")
 # inside a comment of a pack source, more of the game to watch:  also-needs: name name ... */
@@ -278,6 +299,14 @@ def node_check(data, what):
             raise SystemExit("%s does not parse:\n%s" % (what, r.stderr))
 
 
+def script_check(data, what):
+    """Syntax check with Node, as a classic script (the way the WebView2 page runs the starter)."""
+    r = subprocess.run(["node", "-e", "new (require('vm').Script)(require('fs').readFileSync(0, 'utf8'))"],
+                       input=data, capture_output=True)
+    if r.returncode != 0:
+        raise SystemExit("%s does not parse:\n%s" % (what, r.stderr.decode("utf-8", "replace")))
+
+
 def cmd_pack(args):
     version = (args.version or read(os.path.join(ROOT, "VERSION"))).strip()
     if not re.fullmatch(VERSION, version):
@@ -343,6 +372,94 @@ def cmd_host(args):
     print("loader %s  (%d bytes; built-in pack %s; updates from %s)" % (args.out, len(data), p["version"], args.base))
 
 
+def starter(loader):
+    """src/starter.js with the loader in it, as plain ASCII text; and the version that loader carries."""
+    with open(loader, "rb") as f:
+        block = f.read().decode("ascii").replace("\r\n", "\n")
+    if not block.startswith(gamefile.BEGIN) or not block.rstrip("\n").endswith(gamefile.END) \
+            or block.count(gamefile.BEGIN) != 1 or block.count(gamefile.END) != 1:
+        raise SystemExit("%s is not a loader built by `build.py host`" % loader)
+    info = gamefile.loader_info(block)
+    if info["id"] != PACK_ID:
+        raise SystemExit("%s is the loader of another mod (%s)" % (loader, info["id"]))
+    template = read(os.path.join(ROOT, "src", "starter.js"))
+    values = {"LEVEL": str(STARTER_LEVEL), "ID": PACK_ID, "VERSION": info["version"], "LOADER": block.rstrip("\n")}
+    marks = re.findall(r"@@([A-Z]+)@@", template)
+    if sorted(marks) != sorted(values):
+        raise SystemExit("src/starter.js must hold each of these marks once: %s" % ", ".join(sorted(values)))
+    # one pass over the template, so that nothing inside the loader is looked at again
+    text = re.sub(r"@@([A-Z]+)@@", lambda m: values[m.group(1)], template).rstrip("\n") + "\n"
+    if not text.startswith(STARTER_BEGIN) or not text.rstrip("\n").endswith(STARTER_END) \
+            or text.count(STARTER_BEGIN) != 1 or text.count(STARTER_END) != 1:
+        raise SystemExit("the starter must begin and end with its two marks")
+    data = text.encode("ascii")
+    if len(data) > STARTER_MAX:
+        raise SystemExit("the starter is %d bytes; the DLL hands over at most %d" % (len(data), STARTER_MAX))
+    return data, info["version"]
+
+
+def cmd_starter(args):
+    data, version = starter(args.loader)
+    script_check(data, "the starter")
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "wb") as f:
+        f.write(data)
+    print("starter %s  (%d bytes; loader with built-in pack %s)" % (args.out, len(data), version))
+
+
+def find_vcvars():
+    """vcvars64.bat of the newest Visual Studio or Build Tools on this PC that has the C++ compiler."""
+    base = os.environ.get("ProgramFiles(x86)") or r"C:\Program Files (x86)"
+    vswhere = os.path.join(base, "Microsoft Visual Studio", "Installer", "vswhere.exe")
+    if os.path.isfile(vswhere):
+        r = subprocess.run([vswhere, "-products", "*", "-latest", "-utf8", "-property", "installationPath",
+                            "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"], capture_output=True)
+        for line in r.stdout.decode("utf-8", "replace").splitlines():
+            path = os.path.join(line.strip(), "VC", "Auxiliary", "Build", "vcvars64.bat")
+            if line.strip() and os.path.isfile(path):
+                return path
+    raise SystemExit("no C++ compiler found: install the part \"Desktop development with C++\" of Visual Studio or of its "
+                     "Build Tools, or name the compiler's vcvars64.bat with --vcvars")
+
+
+def dll_version():
+    return re.search(r'DTO_VERSION_TEXT "([^"]+)"', read(os.path.join(DLL_DIR, "version.h"))).group(1)
+
+
+def cmd_dll(args):
+    vcvars = args.vcvars or find_vcvars()
+    r = subprocess.run('cmd /d /s /c ""%s" >nul && set"' % vcvars, capture_output=True, text=True)
+    env = dict(line.split("=", 1) for line in r.stdout.splitlines() if "=" in line[1:])
+    path = next((v for k, v in env.items() if k.upper() == "PATH"), "")
+    cl, rc = shutil.which("cl.exe", path=path), shutil.which("rc.exe", path=path)
+    if r.returncode != 0 or not cl or not rc:
+        raise SystemExit("%s does not set up a C++ compiler" % vcvars)
+    with tempfile.TemporaryDirectory() as tmp:
+        # from a folder of its own and with plain file names, so that no path of this PC gets into the file
+        for name in sorted(os.listdir(DLL_DIR)):
+            with open(os.path.join(tmp, name), "w", encoding="ascii", newline="\n") as f:
+                f.write(read(os.path.join(DLL_DIR, name)))
+        for command in (
+                [rc, "/nologo", "/fo", "DToverhaul.res", "DToverhaul.rc"],
+                [cl, "/nologo", "/std:c++17", "/permissive-", "/utf-8", "/W4", "/WX", "/O2", "/MT", "/EHsc", "/GR-", "/guard:cf", "/Brepro",
+                 "/DNDEBUG", "/LD", "DToverhaul.cpp", "DToverhaul.res", "/Fe:" + DLL_NAME, "/link", "/NOLOGO", "/Brepro", "/INCREMENTAL:NO",
+                 "/OPT:REF", "/OPT:ICF", "/DYNAMICBASE", "/HIGHENTROPYVA", "/NXCOMPAT", "/GUARD:CF", "/CETCOMPAT", "user32.lib", "ole32.lib"]):
+            r = subprocess.run(command, cwd=tmp, env=env, capture_output=True, text=True, errors="replace")
+            if r.returncode != 0:
+                raise SystemExit("%s failed:\n%s%s" % (os.path.basename(command[0]), r.stdout, r.stderr))
+        with open(os.path.join(tmp, DLL_NAME), "rb") as f:
+            data = f.read()
+    for own in (ROOT, tmp, os.path.expanduser("~")):
+        if any(own.lower().encode(code) in data.lower() for code in ("utf-8", "utf-16-le")):
+            raise SystemExit("the DLL names a path of this PC (%s)" % own)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "wb") as f:
+        f.write(data)
+    print("dll %s  (version %s, %d bytes)\n  sha256 %s\n  compiler %s, Windows SDK %s"
+          % (args.out, dll_version(), len(data), hashlib.sha256(data).hexdigest(),
+             env.get("VCToolsVersion", "?"), env.get("WindowsSDKVersion", "?").rstrip("\\")))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -368,6 +485,14 @@ def main():
     p.add_argument("--pubkey", default=os.path.join(ROOT, "src", "public-key.json"))
     p.add_argument("--out", default=os.path.join(ROOT, "release", "loader.js"))
     p.set_defaults(fn=cmd_host)
+    p = sub.add_parser("starter")
+    p.add_argument("--loader", default=os.path.join(ROOT, "release", "loader.js"))
+    p.add_argument("--out", default=os.path.join(GAME_FOLDER, STARTER_NAME))
+    p.set_defaults(fn=cmd_starter)
+    p = sub.add_parser("dll")
+    p.add_argument("--vcvars", help="vcvars64.bat of the C++ compiler to use; without it the newest one is looked up")
+    p.add_argument("--out", default=os.path.join(GAME_FOLDER, DLL_NAME))
+    p.set_defaults(fn=cmd_dll)
     args = ap.parse_args()
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")

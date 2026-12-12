@@ -27,7 +27,26 @@ This is an unofficial mod. It is not made or supported by the game's developer. 
 
 ## Install
 
-You need Windows, the game, and [Python](https://www.python.org/downloads/) 3.8 or newer. Nothing else is installed.
+You need Windows and the game. There are two ways. Both run the same mod, and with both it gets its updates inside the game.
+
+### Copy two files
+
+Nothing else has to be installed, no file of the game is changed, and neither a game update nor Steam's "Verify integrity of game files" takes the mod away.
+
+1. Download this repository (Code → Download ZIP) and unpack it anywhere.
+2. Close the game.
+3. Copy the two files in the folder `release\game-folder` into the game's folder, next to `Devices Tycoon.exe`. They are `DToverhaul_x64.ext.dll` and `DToverhaul.js`. To get to the game's folder: in Steam, right-click the game → Manage → Browse local files.
+4. Start the game. The mod's page is under Settings → Mods → Device Tycoon Overhaul.
+
+`DToverhaul.js` is the mod, as text. The DLL is a small program file that hands this text to the game's page each time the game starts; [further down](#how-it-works) it says how.
+
+**If the mod does not show up**, look into `DToverhaul.log` in the game's folder. The DLL writes it anew at every start, and it says how far it came. If all went well it has a line that begins with "the mod runs", a few seconds after the start. If there is no such file at all, the DLL was not loaded: it is not in the right folder, or Windows or a virus scanner stopped it. It carries no paid signature, so a scanner may be wary of it, and "Smart App Control", on PCs where that is switched on, usually does not let such files run. The second way does without a DLL.
+
+**To uninstall**, close the game and delete `DToverhaul_x64.ext.dll`, `DToverhaul.js` and `DToverhaul.log` from the game's folder.
+
+### Or use the installer
+
+This way writes the mod into the game's own file. It needs [Python](https://www.python.org/downloads/) 3.8 or newer; nothing else is installed, and all that is added to the game is text. It has to be repeated after every game update.
 
 1. Download this repository (Code → Download ZIP) and unpack it anywhere.
 2. Close the game.
@@ -49,19 +68,11 @@ To see what is in the game file without changing anything:
 python -I tools\install.py status "C:\Program Files (x86)\Steam\steamapps\common\Devices Tycoon"
 ```
 
-### What the installer does
+**What the installer does.** The game keeps its web content in one file, `www\assets.dat`. One of the files packed into it is the game's script. The installer adds one block of text, the loader (`release/loader.js`), to the end of that script. Nothing else changes. It writes the new `assets.dat` next to the old one, reads it back, compares it with the old one member by member, and only then puts it in place. It needs about 1.5 GB of free disk space while it works, and refuses to run while the game is open.
 
-The game keeps its web content in one file, `www\assets.dat`. One of the files packed into it is the game's script. The installer adds one block of text, the loader (`release/loader.js`), to the end of that script. Nothing else changes.
+**After a game update.** When Steam updates the game or verifies its files, it replaces `www\assets.dat` and the loader is gone. Run the install command again.
 
-It writes the new `assets.dat` next to the old one, reads it back, compares it with the old one member by member, and only then puts it in place. It needs about 1.5 GB of free disk space while it works, and refuses to run while the game is open.
-
-### After a game update
-
-When Steam updates the game or verifies its files, it replaces `www\assets.dat` and the loader is gone. Run the install command again.
-
-If the update changed the game's research screen, the mod notices at the start of the game and stays switched off rather than guess; the page in the settings says so. It comes back with a version of the mod made for the new game version. The helpers are stricter: they work only with the exact game build they were made for, so after any game update they stay off until a version of the mod for that build is out.
-
-### Uninstall
+**To uninstall:**
 
 ```powershell
 python -I tools\install.py uninstall "C:\Program Files (x86)\Steam\steamapps\common\Devices Tycoon"
@@ -69,13 +80,21 @@ python -I tools\install.py uninstall "C:\Program Files (x86)\Steam\steamapps\com
 
 This takes the loader out again and gives back `assets.dat` exactly as it was. Steam's "Verify integrity of game files" does the same.
 
-What the mod keeps in the game's local storage stays there (keys starting with `dtmod.`, `dt.researchOverhaul` and `dt.overhaul.game`): your choices, a few hundred bytes, and the last package it downloaded, if it has ever updated itself, about 175 KB. None of it does anything without the mod.
+### Good to know, for both ways
+
+**Both at once.** If the loader is already in the game's file, you can copy the two files as well and need not uninstall anything first. The mod does not start twice: the files in the game's folder are used, and the loader in the game's file stays silent. Delete the two files, and it takes over again; if it is an older one, it first fetches the newest version again, which then runs from the next start on.
+
+**When the game itself changes.** If a game update changed the game's research screen, the mod notices at the start of the game and stays switched off rather than guess; the page in the settings says so. It comes back with a version of the mod made for the new game version. The helpers are stricter: they work only with the exact game build they were made for, so after any game update they stay off until a version of the mod for that build is out.
+
+**What stays after uninstalling.** What the mod keeps in the game's local storage stays there (keys starting with `dtmod.`, `dt.researchOverhaul` and `dt.overhaul.game`): your choices, a few hundred bytes, and the last package it downloaded, if it has ever updated itself, about 175 KB. None of it does anything without the mod.
+
+**Other mods.** [BetterDT](https://github.com/JelenXP/BetterDT) is installed the same way, with a DLL of its own. The two DLLs do not get in each other's way in tests with a stand-in for BetterDT's. How the two mods get along inside the game has not been tried.
 
 ### Coming from an earlier version
 
-**1.3.0** (when the mod was called "Research page overhaul"): run the install command of this version. It replaces the old loader with the new one. The old loader cannot update itself to this version, because the mod's name and address changed.
+**1.3.0 and later**: install this version either way; nothing has to be taken out first. The installer replaces the old loader with the new one. This also goes for 1.3.0, when the mod was called "Research page overhaul". That version cannot update itself to this one, because the mod's name and address changed.
 
-**1.0 to 1.2**: those versions were written into the game's script itself and cannot be taken out by a tool. Either let Steam restore the file first ("Verify integrity of game files") and then install, or give the installer an untouched copy of the file to build from:
+**1.0 to 1.2**: those versions were written into the game's script itself and cannot be taken out by a tool. Let Steam restore the file first ("Verify integrity of game files") and then install, either way. The installer can also build from an untouched copy of the file, if you have one:
 
 ```powershell
 python -I tools\install.py install "<game folder>" --original "<untouched assets.dat>"
@@ -153,11 +172,13 @@ What is sent: two plain downloads from GitHub. Nothing about you, your save or y
 
 What is accepted: only a package signed with this mod's key. The public half of the key is in the loader (`src/public-key.json`); the signature is checked when the package is downloaded and again every time the game starts. A package that is not signed, was changed, is older than what is running, or is too large is thrown away. A downloaded package that fails to start is marked and never used again, and the version built into the loader runs instead. The same goes for one whose research page fails while you play, from the next start of the game on. A helper that fails only switches itself off.
 
-Updates cover the mod's package only. A change to the loader itself needs the installer again.
+Updates cover the mod's package only. A change to the loader itself has to be installed: copy `DToverhaul.js` again, or run the installer again.
 
 ## How it works
 
-- **Loader** (`src/host.js`, built into `release/loader.js`): a small block at the end of the game's script. It starts the package built into it or a newer downloaded one, and looks for updates. By itself it changes nothing of the game.
+- **Loader** (`src/host.js`, built into `release/loader.js`): a small block that runs at the end of the game's script. Either the installer puts it there, or the DLL and the starter see to it at each start. It starts the package built into it or a newer downloaded one, and looks for updates. By itself it changes nothing of the game.
+- **DLL** (`src/dll/`, built into `release/game-folder/DToverhaul_x64.ext.dll`): the game is made with Construct 3, whose program loads every file next to it that ends in `.ext.dll`; the game's Steam connection is one of those. The page of the game is shown by WebView2, Microsoft's browser window for programs, and WebView2 can be given a script that runs before the page's own. Construct gives its extensions no access to WebView2, so the DLL takes the place of one function the program looks up while it starts, and then of the WebView2 functions that make the page, for a fraction of a second each, and puts the originals back. It gives WebView2 the text of `DToverhaul.js`, and later asks the page once or a few times how the mod is, for the log. It changes no file, writes only `DToverhaul.log`, and sends nothing. If `DToverhaul.js` is missing or damaged, the game starts without the mod. This way in was learned from [BetterDT](https://github.com/JelenXP/BetterDT) by JelenXP (MIT License); the code is this mod's own.
+- **Starter** (`src/starter.js`, built with the loader in it into `release/game-folder/DToverhaul.js`): waits until the game's script has been loaded, and then lets the game's engine run the loader with the action it has for that (Browser: Execute JavaScript). The loader then sees the game's functions as if it stood at the end of the game's script.
 - **Package** (`src/pack/`, built into `release/dt-overhaul-<version>.json`): the mod. It does not replace the game's functions. It puts its own in front of six of them (four of the research page, two of the settings screen), calls the originals and rearranges what they drew. Switching the mod off puts the originals back.
 - **Auto-renew and quiet news** hang on one more function, one the game calls once per game day. The mod's function calls the game's first and then does the day's work of whichever of the two is on. It is only there while one of them is switched on; with both off the game's function is back in its place. The switch in the research lab is an element of the mod's own, laid over the game's picture and moved with it. So is the news box: it is placed by the function the game places its own notes with, it reads the game's news list and keeps none of its own, and "All news" sets the same three values the newspaper in the office's bar of icons sets before it opens the news page.
 - **Compact work counters** hang on no function of the game. They listen to two events the game's engine offers to scripts: the last step of a frame before its picture is drawn, and the end of a screen. In the first the mod writes the drawn place and size of the counters' parts, and the drawn place of each orb on its way to a counter that was moved, and it writes the game's values back as soon as the picture is drawn. A value somebody else changed in the meantime is left as they set it. The font sizes of a counter's two texts are set once per screen and put back when the screen ends or the switch goes off. The counters' parts are found by the ids they have in the game's data file, and their places and font sizes are compared with what the mod expects before anything is drawn differently.
@@ -167,21 +188,24 @@ Updates cover the mod's package only. A change to the loader itself needs the in
 
 ## For whoever maintains this
 
-Needs Python 3.8+ and Node 18+.
+Needs Python 3.8+ and Node 18+, and for the DLL Microsoft's C++ compiler.
 
 ```
 VERSION                     version of the package
 src/pack/*.js               the package's sources, put together in file-name order
 src/host.js                 the loader (a template; build.py fills it in)
+src/starter.js              the starter (a template; build.py puts the loader into it)
+src/dll/                    the DLL: its source, its version, what Windows shows under Properties
 src/needs/<game>.json       per game version: names, lengths and checksums of the game's functions the mod depends on,
                             and the version, export date and checksum of the game's data file
 src/public-key.json         public half of the signing key
 release/                    what players and the loader fetch: loader.js, latest.json, the packages
-tools/build.py              needs | pack | host
+release/game-folder/        the two files a player copies into the game's folder
+tools/build.py              needs | pack | host | starter | dll
 tools/install.py            status | install | uninstall
 tools/gamefile.py           the game's container format and the mod's id, shared by both
 tools/sign.mjs              keygen | sign | verify
-tools/selftest.py           tries the installer on a small made-up game file
+tools/selftest.py           tries the installer on a small made-up game file, and compares release/game-folder with the sources
 ```
 
 **A new version of the mod.** Change `src/pack`, raise `VERSION`, then:
@@ -189,9 +213,10 @@ tools/selftest.py           tries the installer on a small made-up game file
 ```powershell
 python -I tools\build.py pack --key <your private key .pem>
 python -I tools\build.py host --pack release\dt-overhaul-<version>.json --base https://raw.githubusercontent.com/Vanakka/DT-overhaul/main/release/ --repo Vanakka/DT-overhaul
+python -I tools\build.py starter
 ```
 
-Commit `release/` and push to `main`. Players get the package at their next check; new installs get it built into the loader. A package that was published is never changed afterwards: raise the version instead.
+Commit `release/` and push to `main`. Players get the package at their next check; new installs get it built into the loader. The DLL stays as it is. A package that was published is never changed afterwards: raise the version instead.
 
 **A new version of the game.** Take the untouched `www\assets.dat` of the new version and record it:
 
@@ -201,6 +226,14 @@ python -I tools\build.py needs --assets <untouched assets.dat> --game <game vers
 
 The two texts mark the start and the end of the research-page code in the game's script. The game's script is a bundle, and the numbers at the end of names such as `_container17` or `_buildCard3` can shift from one game version to the next; if they did, the command says which names it cannot find, and the names in `src/pack` (and the two marks) have to be brought in line before a new package is built. The command also reads the version and export date out of the game's data file, which the helpers check before they connect. Only names, lengths, checksums and those two values are stored, never the game's text.
 
+**The DLL.** It only hands over a text, so a new version of the mod needs no new DLL. After a change in `src/dll`, raise the version in `src/dll/version.h` and run
+
+```powershell
+python -I tools\build.py dll
+```
+
+It needs the part "Desktop development with C++" of Visual Studio or of its free Build Tools. The same compiler and Windows SDK make the same file again, byte for byte, so anyone can check that the DLL in `release/game-folder` comes from this source: it was built with compiler 14.50.35717 and SDK 10.0.26100.0, the command prints both, and its SHA-256 for comparison.
+
 **The key.** `tools/sign.mjs keygen` makes a key pair. The private half must never be in this repository. Whoever has it can publish code that runs in every player's game, and without it no update can be published: the only way on is a new key, a new loader, and everybody installing again.
 
-**Tests.** `python -I tools\selftest.py` checks the installer against a made-up game file. Changes to the package are checked against the game's own research and settings code in a local test bench, which uses the game's files and is therefore not part of this repository.
+**Tests.** `python -I tools\selftest.py` checks the installer against a made-up game file, and that the two files in `release/game-folder` belong to the current sources. Changes to the package, the starter and the DLL are checked against the game's own research and settings code in a local test bench, which uses the game's files and is therefore not part of this repository.

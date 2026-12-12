@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""selftest.py - try the installer on a small made-up game file. Needs neither the game nor Node.
+"""selftest.py - try the installer on a small made-up game file, and look at the two files for the
+game's folder. Needs neither the game nor Node nor a C++ compiler.
 
   python -I selftest.py
 
 It builds a container in the game's format in a temporary folder, with a handful of members, and
 runs install.py against it the way a person would: status, install, install again, a newer loader,
 uninstall, and the cases that must be refused. After every step it looks at the bytes.
+
+Then it compares release/game-folder with the sources: a new version of the mod needs a new text file
+there, and what the DLL expects of that file is written down in two places.
 """
 import hashlib
 import os
@@ -17,6 +21,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import build  # noqa: E402
 import gamefile  # noqa: E402
 
 INSTALL = os.path.join(HERE, "install.py")
@@ -231,6 +236,18 @@ def main():
     t.check("a script fits its own record", game == "x" and miss == [])
     game, miss = gamefile.check_fit(js.replace("a/b/2", "a/b/3"), [{"game": "x", "fns": {"_other": gamefile.fingerprint("function _other(a,b){return a/b/2}")}}])
     t.check("a changed function does not fit", game is None and miss == ["_other"])
+
+    # the two files for the game's folder
+    text, dll = (get(os.path.join(build.GAME_FOLDER, n)) for n in (build.STARTER_NAME, build.DLL_NAME))
+    t.check("release/game-folder: the text file is src/starter.js with release/loader.js in it (else: build.py starter)",
+            text == build.starter(os.path.join(build.ROOT, "release", "loader.js"))[0])
+    t.check("release/game-folder: the DLL is the version in src/dll/version.h (else: build.py dll)",
+            b"WrapperExtInit\0" in dll and ("FileVersion\0\0%s\0" % build.dll_version()).encode("utf-16-le") in dll)
+    cpp = build.read(os.path.join(build.DLL_DIR, "DToverhaul.cpp"))
+    for what, line in (("name of the text file", 'kTextFile[] = L"%s"' % build.STARTER_NAME),
+                       ("first words", 'kTextBegin[] = "%s"' % build.STARTER_BEGIN), ("last words", 'kTextEnd[] = "%s"' % build.STARTER_END),
+                       ("level", "kLevel = %d;" % build.STARTER_LEVEL), ("largest size", "kMaxText = %du << 20;" % (build.STARTER_MAX >> 20))):
+        t.check("the DLL's source and build.py agree on the text file: " + what, cpp.count(line) == 1, line)
 
     print("%d checks, %d failed" % (t.checks, len(t.failed)))
     sys.exit(1 if t.failed else 0)

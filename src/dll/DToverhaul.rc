@@ -1,0 +1,32 @@
+/* What Windows shows under Properties, Details. */
+#include <winver.h>
+#include "version.h"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION DTO_VERSION_NUMBERS
+PRODUCTVERSION DTO_VERSION_NUMBERS
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Vanakka (github.com/Vanakka/DT-overhaul)"
+            VALUE "FileDescription", "DT overhaul, a mod for Devices Tycoon: hands DToverhaul.js to the game's page"
+            VALUE "FileVersion", DTO_VERSION_TEXT
+            VALUE "InternalName", "DToverhaul"
+            VALUE "LegalCopyright", "Copyright (c) 2026 Vanakka, MIT License"
+            VALUE "OriginalFilename", "DToverhaul_x64.ext.dll"
+            VALUE "ProductName", "DT overhaul"
+            VALUE "ProductVersion", DTO_VERSION_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
