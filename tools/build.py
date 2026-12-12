@@ -43,7 +43,8 @@ PACK_DIR = os.path.join(ROOT, "src", "pack")
 NEEDS_DIR = os.path.join(ROOT, "src", "needs")
 PACK_ID = gamefile.MOD_ID
 HOST_LEVEL = 1
-IDENT = re.compile(r"(?<![\w$.])(_[A-Za-z][\w$]*)")
+# a name of the game; after a dot it is a property and does not count, after the three dots of a spread it does
+IDENT = re.compile(r"(?<![\w$])(?:(?<!\.)|(?<=\.\.\.))(_[A-Za-z][\w$]*)")
 # inside a comment of a pack source, more of the game to watch:  also-needs: name name ... */
 ALSO = re.compile(r"also-needs:([^*]*)\*/")
 OWN = ("_rcx", "_RCX")

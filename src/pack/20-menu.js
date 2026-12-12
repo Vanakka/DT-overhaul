@@ -120,6 +120,9 @@ function _rcxMenuPage(e) {
     _rcxMenuPlayRow(card3, pl, "compact", "Compact work counters",
                     "The round counters at the top right of the designers', programmers' and engineers' offices are drawn a fifth smaller, and BUGS sits beside PROGRAMMING instead of below it, clear of the news box.",
                     v => { _rcxSetCompact(v), _rcxMenuSaved(); });
+    _rcxMenuPlayRow(card3, pl, "model", "Start from a past model",
+                    "Adds a button where a new smartphone gets its name: it takes over the parts, features, package and design of one of your past smartphones. A part no longer on offer is replaced by the nearest one, and you are told.",
+                    v => { _rcxSetModel(v), _rcxMenuSaved(); });
 
     /* where it comes from, and newer versions */
     const card2 = _card(body);

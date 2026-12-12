@@ -1,5 +1,9 @@
 {
- "added": {},
+ "added": {
+  "_RESTORE_MAP": "_lookFieldNames",
+  "_busy2": "closeDeviceNameScreen",
+  "_container103": "playDeviceNameCloseAnimation"
+ },
  "data": {
   "bytes": 50781152,
   "exported": 1794814335327,
@@ -58,9 +62,45 @@
   ]
  },
  "play": {
+  "_applyLook": [
+   482,
+   "119c750de6913f"
+  ],
+  "_applyLookDesign": [
+   828,
+   "086424e44825c5"
+  ],
   "_applyNotifScale": [
    454,
    "0508897553495f"
+  ],
+  "_applyScalars": [
+   8025,
+   "037dd8b42cdd75"
+  ],
+  "_applyTexts": [
+   3357,
+   "1925d5cca57bfe"
+  ],
+  "_arrayToJson2": [
+   262,
+   "0038fb6a8170ec"
+  ],
+  "_autoStep": [
+   109,
+   "1a0e6a3bf628c4"
+  ],
+  "_designCells": [
+   267,
+   "16fea1d07f5cd3"
+  ],
+  "_deviceKey2": [
+   397,
+   "13c1085e1a35a1"
+  ],
+  "_el8": [
+   103,
+   "11967981ecadf0"
   ],
   "_famIcon": [
    87,
@@ -74,17 +114,113 @@
    125,
    "167777f7234ade"
   ],
+  "_loadArrayFromJson": [
+   523,
+   "03fafa07132b7c"
+  ],
+  "_lookCandidates": [
+   691,
+   "15d5e9383d813b"
+  ],
+  "_lookFieldNames": [
+   152,
+   "0720acb195d170"
+  ],
+  "_lookGlobals": [
+   409,
+   "12ae187aa4ae91"
+  ],
+  "_lookSourceAt": [
+   393,
+   "076117e7569ccc"
+  ],
+  "_lookSpec": [
+   55,
+   "19be79640cc83d"
+  ],
   "_newsFamily": [
    357,
    "0fd54c4cf7e2e3"
+  ],
+  "_rebuildOperationSystem": [
+   1589,
+   "13bb39d14196b2"
+  ],
+  "_rebuildVendorSeries": [
+   869,
+   "12822088d51696"
+  ],
+  "_rebuildWindowed": [
+   632,
+   "0cafc3a9f0380f"
+  ],
+  "_recalcPrice": [
+   81,
+   "0e95a59bddbf3c"
+  ],
+  "_renderLookRow": [
+   966,
+   "13026216c9712c"
+  ],
+  "_renderName": [
+   2741,
+   "1fdff47e1fc58f"
+  ],
+  "_resetDesignPositions": [
+   287,
+   "00ad3ce1e26ad5"
   ],
   "_saveToastTexts": [
    253,
    "06c6897d1b733d"
   ],
+  "_setGvTyped": [
+   210,
+   "14bb2cd0f8a730"
+  ],
+  "_swatches": [
+   159,
+   "01c34b1dd4e2f5"
+  ],
+  "_t29": [
+   153,
+   "1b9f2cb5bc3042"
+  ],
+  "applyFreeOsLicenses": [
+   437,
+   "1818f75e75e674"
+  ],
+  "applyMyCpuSpecs": [
+   2933,
+   "18f56f3bd9f770"
+  ],
+  "applyMyCpuSpecsSmartphone": [
+   77,
+   "188628dd3ab4b4"
+  ],
+  "buildMyCpuList": [
+   1117,
+   "08132e3a1289a4"
+  ],
+  "buildMyCpuListSmartphone": [
+   75,
+   "1277c57bd48e5f"
+  ],
+  "closeDeviceNameScreen": [
+   100,
+   "00dd41dae7b33e"
+  ],
   "financeRecord": [
    127,
    "18c71799f4627e"
+  ],
+  "playDeviceNameCloseAnimation": [
+   146,
+   "1951b21cc2f308"
+  ],
+  "resetSmartphoneEditor": [
+   2164,
+   "07af2fed2586a5"
   ],
   "showOfficeNotification": [
    321,
@@ -415,13 +551,54 @@
    "initGameSettingsPage"
   ],
   "play": [
+   "CPU_VENDORS2",
+   "DAC_VENDORS2",
+   "GPU_VENDORS2",
+   "WINDOWED",
+   "_DESIGN_MAP",
+   "_RESTORE_MAP",
+   "_TIERS",
+   "_applyLook",
+   "_applyLookDesign",
    "_applyNotifScale",
+   "_applyScalars",
+   "_applyTexts",
+   "_arrayToJson2",
+   "_autoStep",
+   "_busy2",
+   "_container103",
+   "_designCells",
+   "_deviceKey2",
+   "_el8",
    "_famIcon",
    "_famLabel",
    "_iconImg",
+   "_loadArrayFromJson",
+   "_lookBackup",
+   "_lookCandidates",
+   "_lookGlobals",
+   "_lookSource",
+   "_lookSourceAt",
+   "_lookSpec",
    "_newsFamily",
+   "_rebuildOperationSystem",
+   "_rebuildVendorSeries",
+   "_rebuildWindowed",
+   "_recalcPrice",
+   "_renderLookRow",
+   "_renderName",
+   "_resetDesignPositions",
    "_saveToastTexts",
+   "_setGvTyped",
+   "_swatches",
+   "_t29",
+   "applyFreeOsLicenses",
+   "applyMyCpuSpecs",
+   "applyMyCpuSpecsSmartphone",
+   "buildMyCpuList",
+   "buildMyCpuListSmartphone",
    "financeRecord",
+   "resetSmartphoneEditor",
    "showOfficeNotification",
    "socialQueueThemeEvent",
    "tickSoftwareEarnings"

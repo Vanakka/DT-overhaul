@@ -88,5 +88,5 @@ function _rcxBoot() {
     _rcxOrig && _rcxRedraw();
     try { _rcxHost.onChange(_rcxChanged); } catch (e) {}
     return { id: "__PACK_ID__", version: _RCX_VERSION, state: _rcxState, setOn: _rcxSetOn, setSide: _rcxSetSide,
-             setAuto: _rcxSetAuto, setQuiet: _rcxSetQuiet, setCompact: _rcxSetCompact };
+             setAuto: _rcxSetAuto, setQuiet: _rcxSetQuiet, setCompact: _rcxSetCompact, setModel: _rcxSetModel };
 }

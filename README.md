@@ -1,6 +1,6 @@
 # DT overhaul
 
-A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). It overhauls the research screen and adds three helpers for playing. More changes will follow in future versions.
+A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). It overhauls the research screen and adds four helpers for playing. More changes will follow in future versions.
 
 The research screen:
 
@@ -14,13 +14,14 @@ Helpers while playing, all off until you switch them on:
 - **Auto-renew of research investing**: when a research investment has run out, the same amount is invested again for 30 days, if the money is there. The switch is in the research lab (bottom right, and in the investing window) and on the mod's settings page.
 - **Quiet news**: news no longer stops the game with a window. It goes into a small news box at the bottom right of the office, which opens into a list with a click, and stays in the game's news list. Reviews, awards, hints and anything with a choice still open their window.
 - **Compact work counters**: the round counters at the top right of the designers', programmers' and engineers' offices are drawn a fifth smaller, and BUGS sits beside PROGRAMMING instead of below it, where the opened news list no longer covers it.
+- **Start from a past model**: on the screen where a new smartphone gets its name, a second button takes over the parts, features, package and design of one of your past smartphones. A part no longer on offer is replaced by the nearest one, and you are told which.
 
 The mod itself:
 
 - **A page in the game's settings** (Settings → Mods → Device Tycoon Overhaul) to switch each part on and off, see the version, and look for updates.
 - **Updates from this repository**: the mod looks here for a newer version and uses it from the next start of the game.
 
-On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. The three helpers are described [further down](#the-helpers-while-playing).
+On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. The helpers are described [further down](#the-helpers-while-playing).
 
 This is an unofficial mod. It is not made or supported by the game's developer, and this repository contains none of the game's code or assets.
 
@@ -66,7 +67,7 @@ python -I tools\install.py uninstall "C:\Program Files (x86)\Steam\steamapps\com
 
 This takes the loader out again and gives back `assets.dat` exactly as it was. Steam's "Verify integrity of game files" does the same.
 
-The mod's choices stay in the game's local storage (keys starting with `dtmod.`, `dt.researchOverhaul` and `dt.overhaul.game`); they are a few hundred bytes and do nothing without the mod.
+What the mod keeps in the game's local storage stays there (keys starting with `dtmod.`, `dt.researchOverhaul` and `dt.overhaul.game`): your choices, a few hundred bytes, and the last package it downloaded, if it has ever updated itself, about 175 KB. None of it does anything without the mod.
 
 ### Coming from an earlier version
 
@@ -80,7 +81,7 @@ python -I tools\install.py install "<game folder>" --original "<untouched assets
 
 ## The helpers while playing
 
-All three are switched off until you switch them on, and each can be switched off again at any time. They work with game build 1.7.0 only; with any other build they are not available and the mod's settings page says so.
+They are all switched off until you switch them on, and each can be switched off again at any time. They work with game build 1.7.0 only; with any other build they are not available and the mod's settings page says so.
 
 ### Auto-renew of research investing
 
@@ -123,17 +124,32 @@ In the designers', programmers' and engineers' offices the work that is left sta
 
 It works in all eight levels of the three offices and in all of the game's languages; the two labels of the programmers' office stay apart in each. The switch is on the mod's settings page. If the counters are not built the way the mod knows them, it does not touch them and switches itself off, and the settings page says so.
 
+### Start from a past model
+
+When you begin a new smartphone, the game offers to copy the design of a past one: its shape, its colours, its logo. The parts begin at the bottom of their lists every time. With this switched on there is a second button below the game's own one, on the screen where the phone gets its name: "Start from a past model: parts and design".
+
+- It opens a list of your past smartphones, the newest first, with every version of a line-up by itself. The one you pick becomes the start of the new phone.
+- Taken over are the parts, the features that are on or off, the operating system, the package and the design. Name and price stay yours to choose, the game works out anew what the phone costs to make, and everything can still be changed in the editor.
+- A part that is no longer on offer is replaced by the nearest one you could choose yourself today. For a chip that is the one with the closest figures: from the same maker if it still has any on offer, otherwise from any of them. A window then lists each replaced part, with what it was and what it is now.
+- The operating system is the same version, or the nearest one of the same system that is still offered. If the whole system is gone it is another one, if possible one you have a licence for. Without a valid licence the game will not create the phone, so the window tells you if there is none.
+- A processor of your own comes back as it was. Of your own operating system the newest version is taken, as everywhere in the editor. Of your own headphones the newest are taken too: the game does not keep which ones a phone had. If they came out after that phone, the window says so. Bought headphones are the same ones, except for the first pair on the list (Nokya WH-205): the game keeps that one exactly as it keeps "none", so you have to put it in again.
+- "Change" takes another phone, "Undo" brings back what was there before the first copy on this screen. Once you have been in the editor there is no "Undo" for that copy any more, only "Change".
+
+So far it is there for smartphones only. In a line-up of several versions the button belongs to the first one; the others go on from the version before, as they always do. The switch is on the mod's settings page.
+
+After a copy the mod compares every part with what it should be. If something did not come out right, the phone is put back as it was before, the screen says so, and this helper switches itself off; the settings page gives the reason.
+
 ## Updates
 
 A few seconds after the game has started, and at most once every ten minutes, the loader fetches
 
 `https://raw.githubusercontent.com/Vanakka/DT-overhaul/main/release/latest.json`
 
-If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 140 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
+If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 175 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
 
 What is sent: two plain downloads from GitHub. Nothing about you, your save or your game is sent. GitHub sees your IP address, as with any download.
 
-What is accepted: only a package signed with this mod's key. The public half of the key is in the loader (`src/public-key.json`); the signature is checked when the package is downloaded and again every time the game starts. A package that is not signed, was changed, is older than what is running, or is too large is thrown away. A downloaded package that fails to start, or fails later, is marked and never used again; the version built into the loader runs instead.
+What is accepted: only a package signed with this mod's key. The public half of the key is in the loader (`src/public-key.json`); the signature is checked when the package is downloaded and again every time the game starts. A package that is not signed, was changed, is older than what is running, or is too large is thrown away. A downloaded package that fails to start is marked and never used again, and the version built into the loader runs instead. The same goes for one whose research page fails while you play, from the next start of the game on. A helper that fails only switches itself off.
 
 Updates cover the mod's package only. A change to the loader itself needs the installer again.
 
@@ -143,7 +159,8 @@ Updates cover the mod's package only. A change to the loader itself needs the in
 - **Package** (`src/pack/`, built into `release/dt-overhaul-<version>.json`): the mod. It does not replace the game's functions. It puts its own in front of six of them (four of the research page, two of the settings screen), calls the originals and rearranges what they drew. Switching the mod off puts the originals back.
 - **Auto-renew and quiet news** hang on one more function, one the game calls once per game day. The mod's function calls the game's first and then does the day's work of whichever of the two is on. It is only there while one of them is switched on; with both off the game's function is back in its place. The switch in the research lab is an element of the mod's own, laid over the game's picture and moved with it. So is the news box: it is placed by the function the game places its own notes with, it reads the game's news list and keeps none of its own, and "All news" sets the same three values the newspaper in the office's bar of icons sets before it opens the news page.
 - **Compact work counters** hang on no function of the game. They listen to two events the game's engine offers to scripts: the last step of a frame before its picture is drawn, and the end of a screen. In the first the mod writes the drawn place and size of the counters' parts, and the drawn place of each orb on its way to a counter that was moved, and it writes the game's values back as soon as the picture is drawn. A value somebody else changed in the meantime is left as they set it. The font sizes of a counter's two texts are set once per screen and put back when the screen ends or the switch goes off. The counters' parts are found by the ids they have in the game's data file, and their places and font sizes are compared with what the mod expects before anything is drawn differently.
-- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected. For the helpers it compares ten more functions, and also the game's version and export date: they read and write game data (the budget, the investment, the news list, the queues of news and windows, the parts of the offices' counters) whose layout is not part of the script, so they are only connected to the exact game build they were tried with.
+- **Start from a past model** puts the mod's function in front of the one that draws the game's "Copy the design of a past model" button, while it is switched on. The parts are not written into the phone one by one. The mod calls the function with which the game itself puts its editor back to the start, and hands it the past phone's parts in place of the defaults; the editor's lists, the names of the parts, the licence and the costs then follow by the game's own code. The design is copied by the game's own function for that.
+- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected. For the helpers it compares 43 more functions, and also the game's version and export date: they read and write game data (the budget, the investment, the news list, the queues of news and windows, the parts of the offices' counters, the company's smartphones and the lists of the editor) whose layout is not part of the script, so they are only connected to the exact game build they were tried with.
 - **If something goes wrong while playing**: an error inside the mod puts the game's own functions back at once and the page is drawn again by the game alone. The settings page says what happened; switching the mod on again retries. A helper that runs into an error switches itself off the same way, without touching the other helpers or the game's day. The news box is one step smaller still: an error in it takes only the box out, and quiet news goes on with notes.
 
 ## For whoever maintains this

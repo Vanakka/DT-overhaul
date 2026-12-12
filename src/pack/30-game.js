@@ -1,15 +1,16 @@
 /* While a game is played: what the mod does once per game day, and what it draws differently.
 
    Two helpers of the game day live here: research investing that renews itself (31-invest.js) and
-   news that comes without a window (32-news.js, with its news box in 34-news-box.js). A third
-   helper has nothing to do with the day: compact work counters (35-counters.js) changes how the
-   offices' work counters are drawn. All three are off until the player switches them on.
+   news that comes without a window (32-news.js, with its news box in 34-news-box.js). Two more
+   have nothing to do with the day: compact work counters (35-counters.js) changes how the offices'
+   work counters are drawn, and a new smartphone can start from a past model (36-model.js). All four
+   are off until the player switches them on.
 
    The game counts its days in an event sheet. Every day that sheet calls a row of the game's own
    script functions, one after the other; the last of them is tickSoftwareEarnings. As on the
    research page, that function is not rewritten: it is kept and still called. A function of the
    mod stands in its place, calls the game's own one and then lets the helpers do their part. While
-   no helper is switched on, the game's function is in its place, untouched.
+   neither of the day's helpers is switched on, the game's function is in its place, untouched.
 
    What the helpers rely on is mostly not script but event sheets: the order of the day's steps,
    what the rows of an array mean. That cannot be compared function by function. Instead the game's
@@ -20,17 +21,18 @@
    Functions of the game that these sources call or stand in for:
    also-needs: tickSoftwareEarnings showOfficeNotification financeRecord socialQueueThemeEvent */
 var _RCX_PLAY_STORE = "dt.overhaul.game.v1",
-    /* the three switches */
-    _rcxAuto = false, _rcxQuiet = false, _rcxCompact = false, _rcxPlayPrefsLoaded = false,
+    /* the four switches */
+    _rcxAuto = false, _rcxQuiet = false, _rcxCompact = false, _rcxModel = false, _rcxPlayPrefsLoaded = false,
     /* the game's own function while the mod's stands in its place */
     _rcxDayOrig = null,
     /* the game builds whose script functions are the ones in this game; whether the game that is
        running is one of those builds (null: no game is running yet, so not known) */
     _rcxPlaySets = [], _rcxPlayData = null,
     /* a helper that failed stays off for the rest of this run of the game: helper -> what went wrong */
-    _rcxPlayBroken = { auto: "", quiet: "", compact: "" },
+    _rcxPlayBroken = { auto: "", quiet: "", compact: "", model: "" },
     /* what a helper is called when the console is told that it failed */
-    _RCX_PLAY_NAMES = { auto: "auto-renew of research investing", quiet: "quiet news", compact: "compact work counters" },
+    _RCX_PLAY_NAMES = { auto: "auto-renew of research investing", quiet: "quiet news", compact: "compact work counters",
+                        model: "starting from a past model" },
     /* the running game, once the mod listens to it */
     _rcxPlayWired = null;
 
@@ -44,11 +46,14 @@ function _rcxPlayLoadPrefs() {
         "boolean" == typeof p.auto && (_rcxAuto = p.auto);
         "boolean" == typeof p.quiet && (_rcxQuiet = p.quiet);
         "boolean" == typeof p.compact && (_rcxCompact = p.compact);
+        "boolean" == typeof p.model && (_rcxModel = p.model);
     } catch (e) {}
 }
 
 function _rcxPlaySavePrefs() {
-    try { localStorage.setItem(_RCX_PLAY_STORE, JSON.stringify({ v: 1, auto: _rcxAuto, quiet: _rcxQuiet, compact: _rcxCompact })); } catch (e) {}
+    try {
+        localStorage.setItem(_RCX_PLAY_STORE, JSON.stringify({ v: 1, auto: _rcxAuto, quiet: _rcxQuiet, compact: _rcxCompact, model: _rcxModel }));
+    } catch (e) {}
 }
 
 /* Called once at the start: which of the game builds the mod knows have exactly this game's script
@@ -82,17 +87,19 @@ function _rcxPlayAble() {
 /* What the settings page shows of the helpers. */
 function _rcxPlayState() {
     return {
-        fits: _rcxPlayAble(), auto: _rcxAuto, quiet: _rcxQuiet, compact: _rcxCompact, hooked: !!_rcxDayOrig,
-        broken: { auto: _rcxPlayBroken.auto, quiet: _rcxPlayBroken.quiet, compact: _rcxPlayBroken.compact },
+        fits: _rcxPlayAble(), auto: _rcxAuto, quiet: _rcxQuiet, compact: _rcxCompact, model: _rcxModel, hooked: !!_rcxDayOrig,
+        broken: { auto: _rcxPlayBroken.auto, quiet: _rcxPlayBroken.quiet, compact: _rcxPlayBroken.compact, model: _rcxPlayBroken.model },
         /* the news box of quiet news: what went wrong, if it was taken out */
         box: _rcxNbBroken,
         /* compact work counters: how many objects are drawn differently right now, and how many
            values someone else had changed before they could be put back (none are expected) */
-        redrawn: _rcxCtItems ? _rcxCtItems.size : 0, odd: _rcxCtOdd
+        redrawn: _rcxCtItems ? _rcxCtItems.size : 0, odd: _rcxCtOdd,
+        /* starting from a past model: whether the mod's function stands in for the game's */
+        row: !!_rcxMdOrig
     };
 }
 
-/* The three switches. Switching one on again after it failed is how the player retries. */
+/* The four switches. Switching one on again after it failed is how the player retries. */
 function _rcxSetAuto(v) {
     _rcxPlayLoadPrefs(), _rcxAuto = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.auto = "", _rcxInvestShort = !1, _rcxPlaySync();
 }
@@ -106,8 +113,14 @@ function _rcxSetCompact(v) {
     _rcxPlayLoadPrefs(), _rcxCompact = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.compact = "", _rcxCtDrop();
 }
 
-/* The mod's function stands in for the game's only while a helper is switched on and able to work. */
+/* Takes effect when the game draws the screen where a new device gets its name. */
+function _rcxSetModel(v) {
+    _rcxPlayLoadPrefs(), _rcxModel = !!v, _rcxPlaySavePrefs(), _rcxPlayBroken.model = "", _rcxMdSync();
+}
+
+/* The mod's functions stand in for the game's only while a helper is switched on and able to work. */
 function _rcxPlaySync() {
+    _rcxMdSync();
     const want = _rcxPlayAble() && (_rcxAuto && !_rcxPlayBroken.auto || _rcxQuiet && !_rcxPlayBroken.quiet);
     want ? _rcxDayOrig || (_rcxDayOrig = tickSoftwareEarnings, tickSoftwareEarnings = _rcxDay)
          : _rcxDayOrig && (tickSoftwareEarnings = _rcxDayOrig, _rcxDayOrig = null, _rcxNewsDay = NaN);
