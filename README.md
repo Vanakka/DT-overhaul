@@ -58,7 +58,7 @@ python -I tools\install.py install "C:\Program Files (x86)\Steam\steamapps\commo
 
 Use your own game folder: in Steam, right-click the game → Manage → Browse local files. If Windows does not know the command `python`, type `py` instead.
 
-The installer needs a few minutes. For the first one or two it compares the game's script with what the mod was made for, and nothing new appears after the line that begins with `loader`: let it finish.
+This takes a few seconds on a fast drive and longer on a slow one. If the mod does not know the game's script yet, after a game update for example, the installer first looks for the functions the mod relies on. That can take a minute or two, and a line says so.
 
 4. Start the game. The mod's page is under Settings → Mods → Device Tycoon Overhaul.
 

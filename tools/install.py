@@ -29,7 +29,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,27 +64,14 @@ def locate(path):
     fail("no www/assets.dat found at " + path)
 
 
-def game_dir_of(assets):
-    """The folder with the game's program, if `assets` lies in a game folder."""
-    www = os.path.dirname(assets)
-    if os.path.basename(www).lower() != "www":
-        return None
-    return os.path.dirname(www)
-
-
-def running_programs(game_dir):
-    """Names of programs from the game folder that are running right now (Windows only)."""
-    if not game_dir or os.name != "nt":
-        return []
+def in_use(path):
+    """Whether a program has this file open. Windows then does not let it be renamed, not even to the
+    name it has. The game keeps its file open for as long as it runs."""
     try:
-        exes = {n.lower() for n in os.listdir(game_dir) if n.lower().endswith(".exe")}
-        if not exes:
-            return []
-        r = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=30)
-        names = {line.split('","')[0].strip('"').lower() for line in r.stdout.splitlines() if line.startswith('"')}
-        return sorted(exes & names)
-    except Exception:
-        return []
+        os.rename(path, path)
+    except OSError as e:
+        return getattr(e, "winerror", None) == 32   # "being used by another process"
+    return False
 
 
 def builds():
@@ -165,21 +151,26 @@ def loader_from(path):
 
 
 def fit_lines(base_js):
-    """What the mod will find when the game starts with this script."""
+    """What the mod will find when the game starts with this script, one line at a time. A script that
+    was recorded as a whole needs no closer look; in any other every function the mod relies on is
+    looked for, which takes a while."""
     known = builds()
     exact = exact_build(base_js)
-    lines = ["game      the game's own script is exactly that of game build " + exact if exact
-             else "game      the game's own script is not one that was recorded for the mod"]
+    if exact:
+        yield "game      the game's own script is exactly that of game build " + exact
+    else:
+        yield "game      the game's own script is not one that was recorded for the mod"
+        yield "          looking for the functions the mod relies on, this can take a minute or two"
     for group, what in (("research", "research page"), ("menu", "settings page"), ("play", "helpers while playing")):
-        game, miss = gamefile.check_fit(base_js, [{"game": b["game"], "fns": b.get(group, {})} for b in known])
+        game, miss = (exact, []) if exact else \
+            gamefile.check_fit(base_js, [{"game": b["game"], "fns": b.get(group, {})} for b in known])
         if game:
-            lines.append("          %s: fits game build %s" % (what, game))
+            yield "          %s: fits game build %s" % (what, game)
         else:
-            lines.append("          %s: NOT a game build the mod was made for (%d functions differ: %s%s)"
-                         % (what, len(miss), ", ".join(miss[:6]), ", ..." if len(miss) > 6 else ""))
-            lines.append("          -> the mod's page will not be in the game's settings" if group == "menu"
-                         else "          -> the mod keeps this part switched off until a version for this game build is out")
-    return lines
+            yield "          %s: NOT a game build the mod was made for (%d functions differ: %s%s)" \
+                  % (what, len(miss), ", ".join(miss[:6]), ", ..." if len(miss) > 6 else "")
+            yield "          -> the mod's page will not be in the game's settings" if group == "menu" \
+                else "          -> the mod keeps this part switched off until a version for this game build is out"
 
 
 def cmd_status(args):
@@ -204,10 +195,8 @@ def cmd_status(args):
 def replace_script(assets, source, data):
     """Make a new assets.dat from the container `source` with the script `data`, check it, and put it
     in the place of `assets`. Returns the new file's sha256."""
-    game_dir = game_dir_of(assets)
-    up = running_programs(game_dir)
-    if up:
-        fail("the game is running (%s). Close it and try again." % ", ".join(up))
+    if in_use(assets):
+        fail("the game is running, or another program has its file open. Close it and try again.")
     tmp = assets + TMP_SUFFIX
     if os.path.exists(tmp):
         os.remove(tmp)
@@ -224,7 +213,7 @@ def replace_script(assets, source, data):
         try:
             os.replace(tmp, assets)
         except PermissionError:
-            fail("the game file could not be replaced: something has it open. Is the game still running?")
+            fail("the game file could not be replaced: a program has it open, or it is write-protected. Is the game running?")
     finally:
         if os.path.exists(tmp):
             try:

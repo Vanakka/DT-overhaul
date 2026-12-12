@@ -11,18 +11,22 @@ uninstall, and the cases that must be refused. After every step it looks at the 
 Then it compares release/game-folder with the sources: a new version of the mod needs a new text file
 there, and what the DLL expects of that file is written down in two places.
 """
+import contextlib
 import hashlib
+import io
 import os
 import struct
 import subprocess
 import sys
 import tempfile
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import build  # noqa: E402
 import gamefile  # noqa: E402
+import install  # noqa: E402
 
 INSTALL = os.path.join(HERE, "install.py")
 SCRIPT = ('"use strict";var _state=null;function _renderShell(){return "<div id=\\"x\\">é中\U0001F600</div>"}\n'
@@ -68,6 +72,16 @@ class Run:
     def tool(self, *args):
         r = subprocess.run([sys.executable, "-I", INSTALL] + list(args), capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
+
+    def tool_here(self, *args):
+        """The same in this process, for what can only be tried with a stand-in for something."""
+        out = io.StringIO()
+        try:
+            with mock.patch.object(sys, "argv", ["install.py"] + list(args)), contextlib.redirect_stdout(out):
+                install.main()
+        except SystemExit as e:
+            return 1, out.getvalue() + str(e)
+        return 0, out.getvalue()
 
 
 def put(path, data):
@@ -201,24 +215,26 @@ def main():
         code, out = t.tool("status", os.path.join(tmp, "no-such-folder"))
         t.check("a folder without the game file is refused", code != 0 and "no www/assets.dat" in out, out)
 
-        # a program from the game folder that is running stops install and uninstall (Windows only: that
-        # is where the game runs). The program used here is this Python itself, under its own name.
+        # the game keeps its file open while it runs, and that stops install and uninstall (Windows only:
+        # that is where the game runs; elsewhere an open file can be replaced)
         if os.name == "nt":
-            me = os.path.join(game, os.path.basename(sys.executable))
-            put(me, b"")
-            code, out = t.tool("install", game, "--loader", l1)
-            t.check("install while the game runs is refused", code != 0 and "is running" in out and get(assets) == original, out)
-            code, out = t.tool("status", game)
-            t.check("status works while the game runs", code == 0 and "not installed" in out, out)
-            os.remove(me)
+            with open(assets, "rb"):
+                code, out = t.tool("install", game, "--loader", l1)
+                t.check("install while the game runs is refused", code != 0 and "is running" in out and get(assets) == original, out)
+                code, out = t.tool("status", game)
+                t.check("status works while the game runs", code == 0 and "not installed" in out, out)
             code, out = t.tool("install", game, "--loader", l1)
             t.check("and goes through once it is closed", code == 0 and get(assets) == installed, out)
-            put(me, b"")
-            code, out = t.tool("uninstall", game)
-            t.check("uninstall while the game runs is refused", code != 0 and "is running" in out and get(assets) == installed, out)
-            os.remove(me)
+            with open(assets, "rb"):
+                code, out = t.tool("uninstall", game)
+                t.check("uninstall while the game runs is refused", code != 0 and "is running" in out and get(assets) == installed, out)
             code, out = t.tool("uninstall", game)
             t.check("and goes through once it is closed", code == 0 and get(assets) == original, out)
+            # a game that is started while the installer is at work: the last step does not go through
+            with open(assets, "rb"), mock.patch.object(install, "in_use", lambda path: False):
+                code, out = t.tool_here("install", game, "--loader", l1)
+            t.check("a game started in the middle of an install stops it, and nothing is left behind",
+                    code != 0 and "could not be replaced" in out and get(assets) == original and not os.path.exists(assets + ".dtmod-new"), out)
 
         # the www folder and the file itself are accepted in place of the game folder
         for where in (os.path.dirname(assets), assets):
@@ -236,6 +252,9 @@ def main():
     t.check("a script fits its own record", game == "x" and miss == [])
     game, miss = gamefile.check_fit(js.replace("a/b/2", "a/b/3"), [{"game": "x", "fns": {"_other": gamefile.fingerprint("function _other(a,b){return a/b/2}")}}])
     t.check("a changed function does not fit", game is None and miss == ["_other"])
+    with mock.patch.object(install, "exact_build", lambda script: "9.9.9"):
+        lines = list(install.fit_lines(js))
+    t.check("in a script recorded as a whole no function is looked for", sum("fits game build 9.9.9" in line for line in lines) == 3, lines)
 
     # the two files for the game's folder
     text, dll = (get(os.path.join(build.GAME_FOLDER, n)) for n in (build.STARTER_NAME, build.DLL_NAME))
