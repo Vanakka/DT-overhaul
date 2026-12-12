@@ -2,6 +2,8 @@
 
 A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). It overhauls the research screen and adds four helpers for playing. More changes will follow in future versions.
 
+Questions, ideas or a problem with the mod? **[Join the Discord](https://discord.gg/UDVUxrD4cJ)**. The mod's maker is also on X: **[@Vanakka](https://x.com/Vanakka)**.
+
 Jump to: [what each switch does, in pictures](#what-each-switch-does) · [install](#install) · [the helpers in detail](#the-helpers-while-playing) · [updates](#updates)
 
 The research screen:
@@ -20,18 +22,18 @@ Helpers while playing, all off until you switch them on:
 
 The mod itself:
 
-- **A page in the game's settings** (Settings → Mods → Device Tycoon Overhaul) to switch each part on and off, see the version, and look for updates.
+- **A page in the game's settings** (Settings → Mods → Device Tycoon Overhaul) to switch each part on and off, see the version, and look for updates. Two buttons at its top right open the Discord and the X account in your browser.
 - **Updates from this repository**: the mod looks here for a newer version and uses it from the next start of the game.
 
 On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. In the device view the game's "Research all → This tab" therefore covers everything listed for that device, from all categories; its window shows the number of levels and the cost before you confirm. The helpers are described [further down](#the-helpers-while-playing).
 
-This is an unofficial mod. It is not made or supported by the game's developer. This repository contains none of the game's files; a few small functions of the mod are modelled on the game's own, so that what they draw fits in. The pictures below are screenshots of game version 1.7.0 with version 1.8.0 of the mod; the company in them is made up. The game's artwork in them belongs to the game's developer and is not covered by the licence of this repository.
+This is an unofficial mod. It is not made or supported by the game's developer. This repository contains none of the game's files; a few small functions of the mod are modelled on the game's own, so that what they draw fits in. The pictures below are screenshots of game version 1.7.0 with versions 1.8.0 and 1.8.1 of the mod; the company in them is made up. The game's artwork in them belongs to the game's developer and is not covered by the licence of this repository.
 
 ## What each switch does
 
 Every part of the mod has its own switch on the mod's page in the game's settings (Settings → Mods → Device Tycoon Overhaul). This is how they are set after installing: the two for the research screen are on, the four helpers are off. The switch in the last box, which looks for updates when the game starts, is on as well ([more on that](#updates)).
 
-![The mod's page in the game's settings. Research page overhaul and Device list on the left are switched on; Auto-renew research investing, Quiet news, Compact work counters and Start from a past model are switched off.](docs/pictures/settings.jpg)
+![The mod's page in the game's settings. Research page overhaul and Device list on the left are switched on; Auto-renew research investing, Quiet news, Compact work counters and Start from a past model are switched off. At the top right are the buttons Discord and @Vanakka.](docs/pictures/settings.jpg)
 
 Each pair below shows the same place in the game with the switch off and on. Click a picture to see it in full size.
 
@@ -137,7 +139,7 @@ This takes the loader out again and gives back `assets.dat` exactly as it was. S
 
 **When the game itself changes.** If a game update changed the game's research screen, the mod notices at the start of the game and stays switched off rather than guess; the page in the settings says so. It comes back with a version of the mod made for the new game version. The helpers are stricter: they work only with the exact game build they were made for, so after any game update they stay off until a version of the mod for that build is out.
 
-**What stays after uninstalling.** What the mod keeps in the game's local storage stays there (keys starting with `dtmod.`, `dt.researchOverhaul` and `dt.overhaul.game`): your choices, a few hundred bytes, and the last package it downloaded, if it has ever updated itself, about 175 KB. None of it does anything without the mod.
+**What stays after uninstalling.** What the mod keeps in the game's local storage stays there (keys starting with `dtmod.`, `dt.researchOverhaul` and `dt.overhaul.game`): your choices, a few hundred bytes, and the last package it downloaded, if it has ever updated itself, about 180 KB. None of it does anything without the mod.
 
 **Other mods.** [BetterDT](https://github.com/JelenXP/BetterDT) is installed the same way, with a DLL of its own. The two DLLs do not get in each other's way in tests with a stand-in for BetterDT's. How the two mods get along inside the game has not been tried.
 
@@ -217,7 +219,7 @@ A few seconds after the game has started, and at most once every ten minutes, th
 
 `https://raw.githubusercontent.com/Vanakka/DT-overhaul/main/release/latest.json`
 
-If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 175 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
+If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 180 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
 
 What is sent: two plain downloads from GitHub. Nothing about you, your save or your game is sent. GitHub sees your IP address, as with any download.
 

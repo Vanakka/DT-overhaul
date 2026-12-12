@@ -175,7 +175,7 @@ function _rcxInjectCSS() {
 }
 #research-root.rcx-devmode:not(.rcx-sidemode) .rc-cat img,
 #research-root.rcx-devmode:not(.rcx-sidemode) .rc-cat svg { width: 58%; height: auto; }
-svg.rcr-ico { fill: currentColor; }
+#research-root.rcx-devmode:not(.rcx-sidemode) .rc-cat svg, svg.rcr-ico { fill: currentColor; }
 
 /* ── device view: the device list on the left, where the game draws its category list ──
    The page element sits at 500,40 of the 1920×1080 screen and is 1380×1040; the game's list fills

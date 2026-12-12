@@ -15,7 +15,16 @@ var _RCX_GS_PAGE = "rcx-research", _rcxMenuOrig = null,
     /* the line under that title: what the mod is, in general, and that it will grow */
     _RCX_GS_ABOUT = "Improvements for the game, starting with the research screen. More changes will follow in future versions.",
     /* two sliders: the entry's icon in the list */
-    _RCX_GS_ICON = "M3 6h10v2H3V6zm14 0h4v2h-4V6zm-2-2h2v6h-2V4zM3 16h4v2H3v-2zm8 0h10v2H11v-2zm-2-2h2v6H9v-6z";
+    _RCX_GS_ICON = "M3 6h10v2H3V6zm14 0h4v2h-4V6zm-2-2h2v6h-2V4zM3 16h4v2H3v-2zm8 0h10v2H11v-2zm-2-2h2v6H9v-6z",
+    /* the maker's places on the web, beside that title: what stands on the button, the address, the
+       name of the window it opens in (the game gives its own links one too), the symbol in front */
+    _RCX_GS_LINKS = [
+        { name: "Discord", url: "https://discord.gg/UDVUxrD4cJ", tag: "DToverhaulDiscord",
+          icon: "M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" },
+        /* not "X" alone: at the top right corner of a page that would read as "close" */
+        { name: "@Vanakka", url: "https://x.com/Vanakka", tag: "DToverhaulX",
+          icon: "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932zM17.61 20.644h2.039L6.486 3.24H4.298z" }
+    ];
 
 function _rcxMenuCSS() {
     if (document.getElementById("rcx-gs-css")) return;
@@ -29,6 +38,8 @@ function _rcxMenuCSS() {
 #gs-root .rcx-gs-dis .gs-row-ctl, #gs-root .rcx-gs-lock .gs-row-ctl { pointer-events: none; }
 #gs-root .rcx-gs-warn .gs-row-hint { color: rgba(var(--warn), 1); }
 #gs-root .rcx-gs-good .gs-row-hint { color: rgba(var(--good), 1); }
+#gs-root .rcx-gs-link { gap: calc(var(--gs, 1) * 9px); }
+#gs-root .rcx-gs-link svg { display: block; width: calc(var(--gs, 1) * 20px); height: calc(var(--gs, 1) * 20px); fill: currentColor; }
 `;
     document.head.appendChild(s);
 }
@@ -53,6 +64,21 @@ function _rcxMain(e) {
     const own = _rcxMenuOrig.main;
     if (_page !== _RCX_GS_PAGE) return own(e);
     try { _rcxMenuPage(e); } catch (err) { _rcxMenuBreak(err), _renderNav(), _renderMain(); }
+}
+
+/* The maker's links, at the right of the page's title: there the game's own pages have their button
+   "Defaults", and it stays in sight when the page is scrolled. A click opens the address in the
+   player's browser the same way the links in the game's main menu do: the page asks for a new window,
+   and the game's program hands the address of any new window on to Windows. */
+function _rcxMenuLinks(row) {
+    const box = _el2("div", "gs-tools-acts", row);
+    for (const l of _RCX_GS_LINKS) {
+        const btn = _el2("div", "gs-btn gs-btn-ghost rcx-gs-link", box);
+        btn.title = l.url;
+        btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + l.icon + '"/></svg>';
+        _el2("span", "", btn).textContent = l.name;
+        btn.addEventListener("click", () => { globalThis.tapMain?.(), window.open(l.url, l.tag); });
+    }
 }
 
 /* One row of the mod's page: the game's own row, with a mark for "cannot be changed right now". */
@@ -90,9 +116,10 @@ function _rcxMenuPage(e) {
     const keep = !(!e || !e.noAnim), top = keep ? body.scrollTop : 0, st = _rcxState(),
           run = _rcxHost.running() || {}, u = _rcxHost.update();
     head.innerHTML = "", body.innerHTML = "", body.scrollTop = top;
-    const titles = _el2("div", "gs-h-titles", _el2("div", "gs-h-row", head));
+    const row = _el2("div", "gs-h-row", head), titles = _el2("div", "gs-h-titles", row);
     _el2("div", "gs-h1", titles).textContent = _RCX_GS_NAME;
     _el2("div", "gs-h-sub", titles).textContent = _RCX_GS_ABOUT;
+    _rcxMenuLinks(row);
 
     /* what the mod does */
     const card = _card(body);
@@ -121,13 +148,13 @@ function _rcxMenuPage(e) {
                     "The round counters at the top right of the designers', programmers' and engineers' offices are drawn a fifth smaller, and BUGS sits beside PROGRAMMING instead of below it, clear of the news box.",
                     v => { _rcxSetCompact(v), _rcxMenuSaved(); });
     _rcxMenuPlayRow(card3, pl, "model", "Start from a past model",
-                    "Adds a button where a new smartphone gets its name: it takes over the parts, features, package and design of one of your past smartphones. A part no longer on offer is replaced by the nearest one, and you are told.",
+                    "Adds a button where a new smartphone gets its name: it copies the parts, features, package and design of one of your past smartphones. A part no longer on offer is replaced by the nearest one, and you are told.",
                     v => { _rcxSetModel(v), _rcxMenuSaved(); });
 
     /* where it comes from, and newer versions */
     const card2 = _card(body);
     card2.classList.add("rcx-gs-next");
-    const ver = _rcxMenuRow(card2, "Version", "update" === run.source ? "Downloaded update" : "Built into the game files");
+    const ver = _rcxMenuRow(card2, "Version", "update" === run.source ? "Downloaded update" : "The version you installed");
     _el2("div", "rcx-gs-val", ver).textContent = _RCX_VERSION;
     const auto = _rcxMenuRow(card2, "Look for updates when the game starts", "From github.com/" + _rcxHost.repo, "unavailable" === u.state ? "rcx-gs-dis" : "");
     _switch(auto, "unavailable" !== u.state && _rcxHost.auto(), v => { _rcxHost.auto(v), _rcxMenuSaved(); });
