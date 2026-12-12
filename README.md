@@ -2,19 +2,21 @@
 
 A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). It overhauls the research screen and adds four helpers for playing. More changes will follow in future versions.
 
+Jump to: [what each switch does, in pictures](#what-each-switch-does) · [install](#install) · [the helpers in detail](#the-helpers-while-playing) · [updates](#updates)
+
 The research screen:
 
 - **Device view**: pick a device (Smartphone, Laptop, Console, ...) in the list on the left and see every research item that device uses, from all categories at once, grouped by category.
 - **Sections and counters**: available, not yet available and researched items are kept apart, with a count of each in the top bar.
 - **Sorting**: the game's order, by cost, or by name.
-- **Compact list** next to the game's cards.
+- **Compact list**: short rows in place of the game's cards; one click switches between the two.
 
 Helpers while playing, all off until you switch them on:
 
 - **Auto-renew of research investing**: when a research investment has run out, the same amount is invested again for 30 days, if the money is there. The switch is in the research lab (bottom right, and in the investing window) and on the mod's settings page.
 - **Quiet news**: news no longer stops the game with a window. It goes into a small news box at the bottom right of the office, which opens into a list with a click, and stays in the game's news list. Reviews, awards, hints and anything with a choice still open their window.
 - **Compact work counters**: the round counters at the top right of the designers', programmers' and engineers' offices are drawn a fifth smaller, and BUGS sits beside PROGRAMMING instead of below it, where the opened news list no longer covers it.
-- **Start from a past model**: on the screen where a new smartphone gets its name, a second button takes over the parts, features, package and design of one of your past smartphones. A part no longer on offer is replaced by the nearest one, and you are told which.
+- **Start from a past model**: on the screen where a new smartphone gets its name, a second button copies the parts, features, package and design of one of your past smartphones. A part no longer on offer is replaced by the nearest one, and you are told which.
 
 The mod itself:
 
@@ -23,7 +25,56 @@ The mod itself:
 
 On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. In the device view the game's "Research all → This tab" therefore covers everything listed for that device, from all categories; its window shows the number of levels and the cost before you confirm. The helpers are described [further down](#the-helpers-while-playing).
 
-This is an unofficial mod. It is not made or supported by the game's developer. This repository contains none of the game's files or assets; a few small functions of the mod are modelled on the game's own, so that what they draw fits in.
+This is an unofficial mod. It is not made or supported by the game's developer. This repository contains none of the game's files; a few small functions of the mod are modelled on the game's own, so that what they draw fits in. The pictures below are screenshots of game version 1.7.0 with version 1.8.0 of the mod; the company in them is made up. The game's artwork in them belongs to the game's developer and is not covered by the licence of this repository.
+
+## What each switch does
+
+Every part of the mod has its own switch on the mod's page in the game's settings (Settings → Mods → Device Tycoon Overhaul). This is how they are set after installing: the two for the research screen are on, the four helpers are off. The switch in the last box, which looks for updates when the game starts, is on as well ([more on that](#updates)).
+
+![The mod's page in the game's settings. Research page overhaul and Device list on the left are switched on; Auto-renew research investing, Quiet news, Compact work counters and Start from a past model are switched off.](docs/pictures/settings.jpg)
+
+Each pair below shows the same place in the game with the switch off and on. Click a picture to see it in full size.
+
+**Research page overhaul.** The research screen as it opens. Off: the game's page, one category at a time. On: everything one device uses on one page (here the smartphone), in short rows grouped by category, with a count of what is available, not yet available and researched. The game's categories and cards stay one click away.
+
+| Off | On |
+| --- | --- |
+| ![Off: the game's research page, showing the items of the category General as cards](docs/pictures/research-page-overhaul-off.jpg) | ![On: the research page with a list of devices on the left and all research items for smartphones, grouped by category](docs/pictures/research-page-overhaul-on.jpg) |
+
+**Device list on the left.** A part of the research page overhaul: while that is off, this switch does nothing. Here the overhauled page with consoles chosen. Off: the game's categories stay on the left, and small buttons above the items choose the device. On: the list on the left is the list of devices, as in the picture above.
+
+| Off | On |
+| --- | --- |
+| ![Off: the game's categories on the left and a row of small device buttons above the items](docs/pictures/device-list-off.jpg) | ![On: the devices in the list on the left, with Consoles chosen](docs/pictures/device-list-on.jpg) |
+
+**Auto-renew research investing.** The research lab on the day after an investment of $1,000,000 ran out. Off: the lab makes no more research points until you invest again by hand. On: the same amount was invested again by itself, a note says so, and the lab goes on (85 points instead of 82).
+
+| Off | On |
+| --- | --- |
+| ![Off: the corner of the research lab with the switch for auto-renew off and 82 research points waiting](docs/pictures/auto-renew-off.jpg) | ![On: the same corner with the switch on, 85 research points waiting and the note that the investment was renewed for 1,000,000 dollars](docs/pictures/auto-renew-on.jpg) |
+
+**Quiet news.** The day a piece of news comes in. Off: the game stops and shows it in a window until you press OK; which news does that is up to the game's own settings (Assistant notifications). On: the game keeps running, and the news is in the box at the bottom right.
+
+| Off | On |
+| --- | --- |
+| ![Off: the office behind a news window with an OK button](docs/pictures/quiet-news-off.jpg) | ![On: the same office with nothing in front of it and the same news in a small box at the bottom right](docs/pictures/quiet-news-on.jpg) |
+
+Click the box to open the list of the latest news:
+
+![The news box opened: a list of news items, newest first, each with its date and the kind of device it is about](docs/pictures/quiet-news-opened.jpg)
+
+**Compact work counters.** The programmers' office with the list of quiet news open. Off: the list covers the counter BUGS. On: both counters are drawn a fifth smaller and stand side by side above it.
+
+| Off | On |
+| --- | --- |
+| ![Off: the counter PROGRAMMING above the opened news list, which covers the counter BUGS](docs/pictures/compact-counters-off.jpg) | ![On: PROGRAMMING and BUGS side by side above the opened news list](docs/pictures/compact-counters-on.jpg) |
+
+**Start from a past model.** The screen where a new smartphone gets its name, and below it what the new phone starts with in the editor. Off: the game's own button copies only the design of a past phone; every part starts again at the first entry of its list. On: a second button copies the parts as well, here the past phone's display resolution.
+
+| Off | On |
+| --- | --- |
+| ![Off: the naming screen with the game's own button for past models, Copy the design of a past model](docs/pictures/past-model-off.jpg) | ![On: the same screen with a second button below it, Start from a past model: parts and design](docs/pictures/past-model-on.jpg) |
+| ![Off: the editor with the first and lowest display resolution chosen; the phone costs 79 dollars to make](docs/pictures/past-model-editor-off.jpg) | ![On: the editor with the past phone's display resolution chosen; the phone costs 165 dollars to make](docs/pictures/past-model-editor-on.jpg) |
 
 ## Install
 
@@ -118,7 +169,7 @@ The switch is at the bottom right of the research lab, in the investing window u
 
 ### Quiet news
 
-The game announces each piece of news (a new technology, a new connector, ...) in a window that stops time until you press OK. At high game speed that is a window every few seconds. With quiet news on:
+The game announces many pieces of news (a new technology, a new connector, ...) in a window that stops time until you press OK. At high game speed that is a window every few seconds. With quiet news on:
 
 - News arrives on the day it happens, and the game keeps running. Several items due on the same day all arrive.
 - In an office it goes into the **news box**: one small card at the bottom right, where the game's notes are. It shows the newest item, what kind of device it is about, its date, and how many items have come in since you last looked. It is always the same size, so news never piles up over the office, at any game speed.
@@ -147,10 +198,10 @@ It works in all eight levels of the three offices and in all of the game's langu
 
 ### Start from a past model
 
-When you begin a new smartphone, the game offers to copy the design of a past one: its shape, its colours, its logo. The parts begin at the bottom of their lists every time. With this switched on there is a second button below the game's own one, on the screen where the phone gets its name: "Start from a past model: parts and design". It appears once there is a past smartphone to start from; until then the game's own row says "No past models yet".
+When you begin a new smartphone, the game offers to copy the design of a past one: its shape, its colours, its logo. The parts begin at the first entry of their lists every time. With this switched on there is a second button below the game's own one, on the screen where the phone gets its name: "Start from a past model: parts and design". It appears once there is a past smartphone to start from; until then the game's own row says "No past models yet".
 
 - It opens a list of your past smartphones, the newest first, with every version of a line-up by itself. The one you pick becomes the start of the new phone.
-- Taken over are the parts, the features that are on or off, the operating system, the package and the design. Name and price stay yours to choose, the game works out anew what the phone costs to make, and everything can still be changed in the editor.
+- What is copied: the parts, the features that are on or off, the operating system, the package and the design. Name and price stay yours to choose, the game works out anew what the phone costs to make, and everything can still be changed in the editor.
 - A part that is no longer on offer is replaced by the nearest one you could choose yourself today. For a chip that is the one with the closest figures: from the same maker if it still has any on offer, otherwise from any of them. A window then lists each replaced part, with what it was and what it is now.
 - The operating system is the same version, or the nearest one of the same system that is still offered. If the whole system is gone it is another one, if possible one you have a licence for. Without a valid licence the game will not create the phone, so the window tells you if there is none.
 - A processor of your own comes back as it was. Of your own operating system the newest version is taken, as everywhere in the editor. Of your own headphones the newest are taken too: the game does not keep which ones a phone had. If they came out after that phone, the window says so. Bought headphones are the same ones, except for the first pair on the list (Nokya WH-205): the game keeps that one exactly as it keeps "none", so you have to put it in again.
@@ -192,6 +243,7 @@ Needs Python 3.8+ and Node 18+, and for the DLL Microsoft's C++ compiler.
 
 ```
 VERSION                     version of the package
+docs/pictures/              the screenshots in this README
 src/pack/*.js               the package's sources, put together in file-name order
 src/host.js                 the loader (a template; build.py fills it in)
 src/starter.js              the starter (a template; build.py puts the loader into it)
