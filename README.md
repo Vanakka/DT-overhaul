@@ -21,9 +21,9 @@ The mod itself:
 - **A page in the game's settings** (Settings → Mods → Device Tycoon Overhaul) to switch each part on and off, see the version, and look for updates.
 - **Updates from this repository**: the mod looks here for a newer version and uses it from the next start of the game.
 
-On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. The helpers are described [further down](#the-helpers-while-playing).
+On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. In the device view the game's "Research all → This tab" therefore covers everything listed for that device, from all categories; its window shows the number of levels and the cost before you confirm. The helpers are described [further down](#the-helpers-while-playing).
 
-This is an unofficial mod. It is not made or supported by the game's developer, and this repository contains none of the game's code or assets.
+This is an unofficial mod. It is not made or supported by the game's developer. This repository contains none of the game's files or assets; a few small functions of the mod are modelled on the game's own, so that what they draw fits in.
 
 ## Install
 
@@ -37,7 +37,9 @@ You need Windows, the game, and [Python](https://www.python.org/downloads/) 3.8 
 python -I tools\install.py install "C:\Program Files (x86)\Steam\steamapps\common\Devices Tycoon"
 ```
 
-Use your own game folder: in Steam, right-click the game → Manage → Browse local files.
+Use your own game folder: in Steam, right-click the game → Manage → Browse local files. If Windows does not know the command `python`, type `py` instead.
+
+The installer needs a few minutes. For the first one or two it compares the game's script with what the mod was made for, and nothing new appears after the line that begins with `loader`: let it finish.
 
 4. Start the game. The mod's page is under Settings → Mods → Device Tycoon Overhaul.
 
@@ -126,7 +128,7 @@ It works in all eight levels of the three offices and in all of the game's langu
 
 ### Start from a past model
 
-When you begin a new smartphone, the game offers to copy the design of a past one: its shape, its colours, its logo. The parts begin at the bottom of their lists every time. With this switched on there is a second button below the game's own one, on the screen where the phone gets its name: "Start from a past model: parts and design".
+When you begin a new smartphone, the game offers to copy the design of a past one: its shape, its colours, its logo. The parts begin at the bottom of their lists every time. With this switched on there is a second button below the game's own one, on the screen where the phone gets its name: "Start from a past model: parts and design". It appears once there is a past smartphone to start from; until then the game's own row says "No past models yet".
 
 - It opens a list of your past smartphones, the newest first, with every version of a line-up by itself. The one you pick becomes the start of the new phone.
 - Taken over are the parts, the features that are on or off, the operating system, the package and the design. Name and price stay yours to choose, the game works out anew what the phone costs to make, and everything can still be changed in the editor.
