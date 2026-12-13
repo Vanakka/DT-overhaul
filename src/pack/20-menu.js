@@ -98,14 +98,15 @@ function _rcxMenuPlayRow(card, pl, key, name, hint, set, mark) {
     _switch(ctl, pl.fits && pl[key] && !pl.broken[key], set);
 }
 
+/* Behind where the version that runs comes from: is there a newer one? */
 function _rcxMenuUpdateText(u) {
     switch (u.state) {
-        case "checking": return "Checking...";
+        case "checking": return "Checking for updates...";
         case "current": return "This is the newest version";
         case "ready": return "Version " + u.version + " is downloaded. It is used the next time the game is started.";
-        case "error": return "Could not check: " + (u.message || "no answer");
-        case "unavailable": return "Not possible here: " + (u.message || "the game's browser lacks what is needed");
-        default: return "Not checked yet";
+        case "error": return "Could not check for updates: " + (u.message || "no answer");
+        case "unavailable": return "Updates are not possible here: " + (u.message || "the game's browser lacks what is needed");
+        default: return "Not checked for updates yet";
     }
 }
 
@@ -150,22 +151,25 @@ function _rcxMenuPage(e) {
     _rcxMenuPlayRow(card3, pl, "model", "Start from a past model",
                     "Adds a button where a new smartphone gets its name: it copies the parts, features, package and design of one of your past smartphones. A part no longer on offer is replaced by the nearest one, and you are told.",
                     v => { _rcxSetModel(v), _rcxMenuSaved(); });
+    _rcxMenuPlayRow(card3, pl, "keep", "Keep the autosave setting",
+                    "The game forgets what you choose under Autosave and saves every 90 days again. On: your choice stays, and so do the start years you have unlocked.",
+                    v => { _rcxSetKeep(v), _rcxMenuSaved(); });
 
-    /* where it comes from, and newer versions */
-    const card2 = _card(body);
+    /* Where it comes from, and newer versions: in two rows. With a third one the page would no longer
+       fit on a screen of the usual shape. */
+    const card2 = _card(body), busy = "checking" === u.state || "unavailable" === u.state;
     card2.classList.add("rcx-gs-next");
-    const ver = _rcxMenuRow(card2, "Version", "update" === run.source ? "Downloaded update" : "The version you installed");
+    const ver = _rcxMenuRow(card2, "Version", ("update" === run.source ? "Downloaded update" : "The version you installed") + " \u00b7 " + _rcxMenuUpdateText(u),
+                            "ready" === u.state ? "rcx-gs-good" : "error" === u.state ? "rcx-gs-warn" : "");
     _el2("div", "rcx-gs-val", ver).textContent = _RCX_VERSION;
-    const auto = _rcxMenuRow(card2, "Look for updates when the game starts", "From github.com/" + _rcxHost.repo, "unavailable" === u.state ? "rcx-gs-dis" : "");
-    _switch(auto, "unavailable" !== u.state && _rcxHost.auto(), v => { _rcxHost.auto(v), _rcxMenuSaved(); });
-    const upd = _rcxMenuRow(card2, "Updates", _rcxMenuUpdateText(u), "ready" === u.state ? "rcx-gs-good" : "error" === u.state ? "rcx-gs-warn" : ""),
-          busy = "checking" === u.state || "unavailable" === u.state,
-          btn = _el2("div", "gs-btn gs-btn-ghost" + (busy ? " gs-btn-off" : ""), upd);
+    const btn = _el2("div", "gs-btn gs-btn-ghost" + (busy ? " gs-btn-off" : ""), ver);
     btn.textContent = "Check now";
     btn.addEventListener("click", () => {
         if (btn.classList.contains("gs-btn-off")) return;
         globalThis.tapMain?.(), _rcxHost.check();
     });
+    const auto = _rcxMenuRow(card2, "Look for updates when the game starts", "From github.com/" + _rcxHost.repo, "unavailable" === u.state ? "rcx-gs-dis" : "");
+    _switch(auto, "unavailable" !== u.state && _rcxHost.auto(), v => { _rcxHost.auto(v), _rcxMenuSaved(); });
 
     body.classList.remove("gs-anim"), keep || (body.offsetWidth, body.classList.add("gs-anim")), body.scrollTop = top;
 }

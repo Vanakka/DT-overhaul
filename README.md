@@ -1,6 +1,6 @@
 # DT overhaul
 
-A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). It overhauls the research screen and adds four helpers for playing. More changes will follow in future versions.
+A mod for [Devices Tycoon](https://store.steampowered.com/app/2085660/) (Steam, game version 1.7.0). It overhauls the research screen, adds four helpers for playing, and makes the game keep your autosave setting. More changes will follow in future versions.
 
 Questions, ideas or a problem with the mod? **[Join the Discord](https://discord.gg/UDVUxrD4cJ)**. The mod's maker is also on X: **[@Vanakka](https://x.com/Vanakka)**.
 
@@ -13,12 +13,13 @@ The research screen:
 - **Sorting**: the game's order, by cost, or by name.
 - **Compact list**: short rows in place of the game's cards; one click switches between the two.
 
-Helpers while playing, all off until you switch them on:
+Helpers while playing; the first four are off until you switch them on, the last one is on from the start:
 
 - **Auto-renew of research investing**: when a research investment has run out, the same amount is invested again for 30 days, if the money is there. The switch is in the research lab (bottom right, and in the investing window) and on the mod's settings page.
 - **Quiet news**: news no longer stops the game with a window. It goes into a small news box at the bottom right of the office, which opens into a list with a click, and stays in the game's news list. Reviews, awards, hints and anything with a choice still open their window.
 - **Compact work counters**: the round counters at the top right of the designers', programmers' and engineers' offices are drawn a fifth smaller, and BUGS sits beside PROGRAMMING instead of below it, where the opened news list no longer covers it.
 - **Start from a past model**: on the screen where a new smartphone gets its name, a second button copies the parts, features, package and design of one of your past smartphones. A part no longer on offer is replaced by the nearest one, and you are told which.
+- **Keep the autosave setting**: the game forgets what you choose under Autosave and saves every 90 days again. With this your choice stays, and so do the start years you have unlocked.
 
 The mod itself:
 
@@ -27,13 +28,13 @@ The mod itself:
 
 On the research screen, prices, unlock rules and the purchase itself are the game's own; the mod only changes how the page is laid out. In the device view the game's "Research all → This tab" therefore covers everything listed for that device, from all categories; its window shows the number of levels and the cost before you confirm. The helpers are described [further down](#the-helpers-while-playing).
 
-This is an unofficial mod. It is not made or supported by the game's developer. This repository contains none of the game's files; a few small functions of the mod are modelled on the game's own, so that what they draw fits in. The pictures below are screenshots of game version 1.7.0 with versions 1.8.0 and 1.8.1 of the mod; the company in them is made up. The game's artwork in them belongs to the game's developer and is not covered by the licence of this repository.
+This is an unofficial mod. It is not made or supported by the game's developer. This repository contains none of the game's files; a few small functions of the mod are modelled on the game's own, so that what they draw fits in. The pictures below are screenshots of game version 1.7.0 with versions 1.8.0 to 1.9.0 of the mod; the company in them is made up. The game's artwork in them belongs to the game's developer and is not covered by the licence of this repository.
 
 ## What each switch does
 
-Every part of the mod has its own switch on the mod's page in the game's settings (Settings → Mods → Device Tycoon Overhaul). This is how they are set after installing: the two for the research screen are on, the four helpers are off. The switch in the last box, which looks for updates when the game starts, is on as well ([more on that](#updates)).
+Every part of the mod has its own switch on the mod's page in the game's settings (Settings → Mods → Device Tycoon Overhaul). This is how they are set after installing: the two for the research screen are on, and so is "Keep the autosave setting", which mends a fault of the game. The other four helpers are off. The switch in the last box, which looks for updates when the game starts, is on as well ([more on that](#updates)).
 
-![The mod's page in the game's settings. Research page overhaul and Device list on the left are switched on; Auto-renew research investing, Quiet news, Compact work counters and Start from a past model are switched off. At the top right are the buttons Discord and @Vanakka.](docs/pictures/settings.jpg)
+![The mod's page in the game's settings. Research page overhaul, Device list on the left and Keep the autosave setting are switched on; Auto-renew research investing, Quiet news, Compact work counters and Start from a past model are switched off. At the top right are the buttons Discord and @Vanakka.](docs/pictures/settings.jpg)
 
 Each pair below shows the same place in the game with the switch off and on. Click a picture to see it in full size.
 
@@ -77,6 +78,12 @@ Click the box to open the list of the latest news:
 | --- | --- |
 | ![Off: the naming screen with the game's own button for past models, Copy the design of a past model](docs/pictures/past-model-off.jpg) | ![On: the same screen with a second button below it, Start from a past model: parts and design](docs/pictures/past-model-on.jpg) |
 | ![Off: the editor with the first and lowest display resolution chosen; the phone costs 79 dollars to make](docs/pictures/past-model-editor-off.jpg) | ![On: the editor with the past phone's display resolution chosen; the phone costs 165 dollars to make](docs/pictures/past-model-editor-on.jpg) |
+
+**Keep the autosave setting.** In both pictures 365 had been chosen under Autosave and applied, and then a company reached 2014, a later year than any company before it. Off: the game has forgotten the choice and saves every 90 days again. On: the choice is still there.
+
+| Off | On |
+| --- | --- |
+| ![Off: the game's settings, showing 90 under Autosave](docs/pictures/keep-autosave-off.jpg) | ![On: the same page, showing 365 under Autosave](docs/pictures/keep-autosave-on.jpg) |
 
 ## Install
 
@@ -139,7 +146,7 @@ This takes the loader out again and gives back `assets.dat` exactly as it was. S
 
 **When the game itself changes.** If a game update changed the game's research screen, the mod notices at the start of the game and stays switched off rather than guess; the page in the settings says so. It comes back with a version of the mod made for the new game version. The helpers are stricter: they work only with the exact game build they were made for, so after any game update they stay off until a version of the mod for that build is out.
 
-**What stays after uninstalling.** What the mod keeps in the game's local storage stays there (keys starting with `dtmod.`, `dt.researchOverhaul` and `dt.overhaul.game`): your choices, a few hundred bytes, and the last package it downloaded, if it has ever updated itself, about 180 KB. None of it does anything without the mod.
+**What stays after uninstalling.** What the mod keeps in the game's local storage stays there (keys starting with `dtmod.`, `dt.researchOverhaul` and `dt.overhaul.game`): your choices, a few hundred bytes, and the last package it downloaded, if it has ever updated itself, about 190 KB. In the game's own settings file your autosave choice stays as one more entry beside the campaign progress ([why there](#keep-the-autosave-setting)); the game passes over it and drops it the next time it writes that progress. None of this does anything without the mod.
 
 **Other mods.** [BetterDT](https://github.com/JelenXP/BetterDT) is installed the same way, with a DLL of its own. The two DLLs do not get in each other's way in tests with a stand-in for BetterDT's. How the two mods get along inside the game has not been tried.
 
@@ -155,7 +162,7 @@ python -I tools\install.py install "<game folder>" --original "<untouched assets
 
 ## The helpers while playing
 
-They are all switched off until you switch them on, and each can be switched off again at any time. They work with game build 1.7.0 only; with any other build they are not available and the mod's settings page says so.
+The first four are switched off until you switch them on. The last one, which mends a fault of the game, is on from the start. Each can be switched on and off at any time. They work with game build 1.7.0 only; with any other build they are not available and the mod's settings page says so.
 
 ### Auto-renew of research investing
 
@@ -213,13 +220,28 @@ So far it is there for smartphones only. In a line-up of several versions the bu
 
 After a copy the mod compares every part with what it should be. If something did not come out right, the phone is put back as it was before, the screen says so, and this helper switches itself off; the settings page gives the reason.
 
+### Keep the autosave setting
+
+Under Settings → General → Autosave you choose after how many game days the game saves by itself, or that it never does. The game keeps this choice in the same place as your campaign progress: the latest year any of your companies has reached, which unlocks the later start years for a new company, and your achievements. There is room for one of the two, so each wipes out the other:
+
+- The choice is gone and the game saves every 90 days again when a company reaches a later year than any before it, when you earn an achievement for the first time, and when you open the screen for a new company while there is a saved game past 2008. This is not as rare as it sounds. Pressing Apply has wiped out the progress, so the game counts from 2008 again, after its next start at the latest, and then the first day of any company past 2008 is a later year than any before it. With achievements earned on Steam, beginning or loading any game is usually enough.
+- The progress is gone from the game's settings file when you press Apply in the settings, whatever you changed there. The game then works the year out again from your saved games. If the company that had got furthest is no longer among them, start years that were unlocked are locked again.
+
+With this switched on, both stay. The mod puts your choice into the text of the progress as one more entry. The game keeps that text in its settings file, as it always did, and passes over the entry it does not know. The mod keeps no copy of either.
+
+- What the game had already forgotten before the mod was there cannot be brought back: set Autosave once more after installing.
+- Nothing else about the settings or about saving changes.
+- Switched off, or without the mod, the game does what it always did: it finds its progress and saves every 90 days.
+
+It is the one helper that is on from the start, because it only mends a fault, and whoever is hit by that fault would hardly know to look for a switch. The switch is on the mod's settings page. Should this helper run into an error, it switches itself off, the game's own way is back, and the settings page gives the reason.
+
 ## Updates
 
 A few seconds after the game has started, and at most once every ten minutes, the loader fetches
 
 `https://raw.githubusercontent.com/Vanakka/DT-overhaul/main/release/latest.json`
 
-If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 180 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch above it turns the automatic check off.
+If that names a newer version, it downloads the package (`release/dt-overhaul-<version>.json`, about 190 KB), checks it, and keeps it in the game's local storage. The new version is used from the next start of the game. "Check now" on the mod's settings page does the same on request, and the switch below it turns the automatic check off.
 
 What is sent: two plain downloads from GitHub. Nothing about you, your save or your game is sent. GitHub sees your IP address, as with any download.
 
@@ -236,7 +258,8 @@ Updates cover the mod's package only. A change to the loader itself has to be in
 - **Auto-renew and quiet news** hang on one more function, one the game calls once per game day. The mod's function calls the game's first and then does the day's work of whichever of the two is on. It is only there while one of them is switched on; with both off the game's function is back in its place. The switch in the research lab is an element of the mod's own, laid over the game's picture and moved with it. So is the news box: it is placed by the function the game places its own notes with, it reads the game's news list and keeps none of its own, and "All news" sets the same three values the newspaper in the office's bar of icons sets before it opens the news page.
 - **Compact work counters** hang on no function of the game. They listen to two events the game's engine offers to scripts: the last step of a frame before its picture is drawn, and the end of a screen. In the first the mod writes the drawn place and size of the counters' parts, and the drawn place of each orb on its way to a counter that was moved, and it writes the game's values back as soon as the picture is drawn. A value somebody else changed in the meantime is left as they set it. The font sizes of a counter's two texts are set once per screen and put back when the screen ends or the switch goes off. The counters' parts are found by the ids they have in the game's data file, and their places and font sizes are compared with what the mod expects before anything is drawn differently.
 - **Start from a past model** puts the mod's function in front of the one that draws the game's "Copy the design of a past model" button, while it is switched on. The parts are not written into the phone one by one. The mod calls the function with which the game itself puts its editor back to the start, and hands it the past phone's parts in place of the defaults; the editor's lists, the names of the parts, the licence and the costs then follow by the game's own code. The design is copied by the game's own function for that.
-- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected. For the helpers it compares 43 more functions, and also the game's version and export date: they read and write game data (the budget, the investment, the news list, the queues of news and windows, the parts of the offices' counters, the company's smartphones and the lists of the editor) whose layout is not part of the script, so they are only connected to the exact game build they were tried with.
+- **Keep the autosave setting** puts the mod's functions in front of three of the game's while it is switched on: the one that reads the choice, the one that writes the progress down, and the one behind Apply. All three still do their own work. The first is asked what a choice stands for, so only what the game itself knows as one counts; around the other two the mod adds the choice to the text of the progress, before the game writes its settings file.
+- **Check before connecting**: when the game starts, the package compares the text of every function of the game's research page (73 in game version 1.7.0) and of the twelve settings functions it relies on with what was recorded for the game versions it was made for (`src/needs/`). If anything differs, that part of the mod is not connected. For the helpers it compares 53 more functions, and also the game's version and export date: they read and write game data (the game's settings, the budget, the investment, the news list, the queues of news and windows, the parts of the offices' counters, the company's smartphones and the lists of the editor) whose layout is not part of the script, so they are only connected to the exact game build they were tried with.
 - **If something goes wrong while playing**: an error inside the mod puts the game's own functions back at once and the page is drawn again by the game alone. The settings page says what happened; switching the mod on again retries. A helper that runs into an error switches itself off the same way, without touching the other helpers or the game's day. The news box is one step smaller still: an error in it takes only the box out, and quiet news goes on with notes.
 
 ## For whoever maintains this

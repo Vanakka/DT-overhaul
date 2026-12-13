@@ -86,6 +86,10 @@
    262,
    "0038fb6a8170ec"
   ],
+  "_autoSaveAt": [
+   267,
+   "1d7ee8d4a39ef2"
+  ],
   "_autoStep": [
    109,
    "1a0e6a3bf628c4"
@@ -102,6 +106,10 @@
    103,
    "11967981ecadf0"
   ],
+  "_enqueue2": [
+   184,
+   "02c96067100411"
+  ],
   "_famIcon": [
    87,
    "001d04ab461ed0"
@@ -109,6 +117,10 @@
   "_famLabel": [
    87,
    "14628eb9132b65"
+  ],
+  "_getArray6": [
+   194,
+   "16b3150de78794"
   ],
   "_iconImg": [
    125,
@@ -141,6 +153,22 @@
   "_newsFamily": [
    357,
    "0fd54c4cf7e2e3"
+  ],
+  "_persistSettings": [
+   392,
+   "072b59d578e33b"
+  ],
+  "_persistUnlocks": [
+   476,
+   "068acfc5903aeb"
+  ],
+  "_readSettings": [
+   733,
+   "090325e427d557"
+  ],
+  "_readUnlocks": [
+   627,
+   "1d01c746046005"
   ],
   "_rebuildOperationSystem": [
    1589,
@@ -190,6 +218,10 @@
    437,
    "1818f75e75e674"
   ],
+  "applyGameSettings": [
+   1818,
+   "02bb48fa47a797"
+  ],
   "applyMyCpuSpecs": [
    2933,
    "18f56f3bd9f770"
@@ -218,9 +250,17 @@
    146,
    "1951b21cc2f308"
   ],
+  "readAutoSaveDays": [
+   76,
+   "1628e796e69829"
+  ],
   "resetSmartphoneEditor": [
    2164,
    "07af2fed2586a5"
+  ],
+  "saveArraysToFile": [
+   74,
+   "0957404d322f35"
   ],
   "showOfficeNotification": [
    321,
@@ -554,6 +594,7 @@
    "CPU_VENDORS2",
    "DAC_VENDORS2",
    "GPU_VENDORS2",
+   "S_AUTOSAVE",
    "WINDOWED",
    "_DESIGN_MAP",
    "_RESTORE_MAP",
@@ -564,14 +605,18 @@
    "_applyScalars",
    "_applyTexts",
    "_arrayToJson2",
+   "_autoSaveAt",
    "_autoStep",
    "_busy2",
    "_container103",
    "_designCells",
    "_deviceKey2",
+   "_draft",
    "_el8",
+   "_enqueue2",
    "_famIcon",
    "_famLabel",
+   "_getArray6",
    "_iconImg",
    "_loadArrayFromJson",
    "_lookBackup",
@@ -581,6 +626,10 @@
    "_lookSourceAt",
    "_lookSpec",
    "_newsFamily",
+   "_persistSettings",
+   "_persistUnlocks",
+   "_readSettings",
+   "_readUnlocks",
    "_rebuildOperationSystem",
    "_rebuildVendorSeries",
    "_rebuildWindowed",
@@ -589,16 +638,21 @@
    "_renderName",
    "_resetDesignPositions",
    "_saveToastTexts",
+   "_saved",
    "_setGvTyped",
    "_swatches",
    "_t29",
+   "_unlocks",
    "applyFreeOsLicenses",
+   "applyGameSettings",
    "applyMyCpuSpecs",
    "applyMyCpuSpecsSmartphone",
    "buildMyCpuList",
    "buildMyCpuListSmartphone",
    "financeRecord",
+   "readAutoSaveDays",
    "resetSmartphoneEditor",
+   "saveArraysToFile",
    "showOfficeNotification",
    "socialQueueThemeEvent",
    "tickSoftwareEarnings"

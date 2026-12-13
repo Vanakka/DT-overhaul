@@ -1,11 +1,15 @@
 /*dtmod-host:begin @@LEVEL@@ @@ID@@ @@VERSION@@*/
 /* Loader for a mod package ("pack") of Devices Tycoon.
 
-   tools/install.py adds this block once to the end of the game's script (scripts/c3main.js inside
-   www/assets.dat). By itself it changes nothing of the game. It starts the pack that is built into
-   this block, or a newer one it downloaded earlier, and it looks for newer packs at one fixed
-   address (BASE below). A downloaded pack is used only if it carries a signature made with the key
-   whose public half is written below; the check is repeated every time the game starts. */
+   It has to run inside the game's script (scripts/c3main.js inside www/assets.dat), after the game's own
+   part. There are two ways to get it there: the text file DToverhaul.js beside the game's program holds
+   this block and lets the game's engine run it in that place (src/starter.js; no file of the game is
+   changed), or tools/install.py adds it once to the end of the script itself.
+
+   By itself it changes nothing of the game. It starts the pack that is built into this block, or a
+   newer one it downloaded earlier, and it looks for newer packs at one fixed address (BASE below). A
+   downloaded pack is used only if it carries a signature made with the key whose public half is written
+   below; the check is repeated every time the game starts. */
 var __dtmodEval__ = function (__dtmodCode__) { return eval(__dtmodCode__); };
 (function () {
     "use strict";
@@ -171,8 +175,9 @@ var __dtmodEval__ = function (__dtmodCode__) { return eval(__dtmodCode__); };
     function begin() {
         try {
             running || start(builtin, "built-in");
-            /* a little after the game has started, and not more often than every ten minutes */
-            !why && !1 !== state.auto && !(Date.now() - (state.last || 0) < GAP) && setTimeout(check, 8e3);
+            /* a little after the game has started, and not more often than every ten minutes. (A last time
+               far ahead of now was written while the PC's clock was wrong: it does not hold anything up.) */
+            !why && !1 !== state.auto && !(Math.abs(Date.now() - (state.last || 0)) < GAP) && setTimeout(check, 8e3);
         } catch (e) { console.warn("[dtmod] the loader stopped", e); }
     }
     /* nothing that goes wrong in here may reach the game's own script */
