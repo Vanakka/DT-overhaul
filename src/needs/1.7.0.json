@@ -94,6 +94,10 @@
    109,
    "1a0e6a3bf628c4"
   ],
+  "_chargeContractFee": [
+   616,
+   "1d9d7448d1ba73"
+  ],
   "_designCells": [
    267,
    "16fea1d07f5cd3"
@@ -110,6 +114,10 @@
    184,
    "02c96067100411"
   ],
+  "_entryText": [
+   166,
+   "00ca6f2862fe67"
+  ],
   "_famIcon": [
    87,
    "001d04ab461ed0"
@@ -117,6 +125,42 @@
   "_famLabel": [
    87,
    "14628eb9132b65"
+  ],
+  "_finAdd": [
+   181,
+   "1b5cc72169f90a"
+  ],
+  "_finBucket": [
+   251,
+   "1bd01e03b74da7"
+  ],
+  "_finCatName": [
+   61,
+   "1bb952091f6899"
+  ],
+  "_finClassify": [
+   520,
+   "1da6033c033889"
+  ],
+  "_finCloseDay": [
+   197,
+   "06c89ebe4b22a1"
+  ],
+  "_finProcess": [
+   418,
+   "142219bb855ecf"
+  ],
+  "_finWatchTick": [
+   119,
+   "12d8b2de0c31d4"
+  ],
+  "_finYm": [
+   74,
+   "15c182ca7452bd"
+  ],
+  "_fmtMoney9": [
+   87,
+   "01140c1f0b6953"
   ],
   "_getArray6": [
    194,
@@ -129,6 +173,10 @@
   "_loadArrayFromJson": [
    523,
    "03fafa07132b7c"
+  ],
+  "_loadState": [
+   696,
+   "15d1bb81f04590"
   ],
   "_lookCandidates": [
    691,
@@ -186,6 +234,10 @@
    81,
    "0e95a59bddbf3c"
   ],
+  "_renderBody2": [
+   920,
+   "1ee7686aef6950"
+  ],
   "_renderLookRow": [
    966,
    "13026216c9712c"
@@ -206,9 +258,17 @@
    210,
    "14bb2cd0f8a730"
   ],
+  "_showOfficeToast": [
+   213,
+   "051374a8abeb9e"
+  ],
   "_swatches": [
    159,
    "01c34b1dd4e2f5"
+  ],
+  "_t28": [
+   51,
+   "063d633aae8ed0"
   ],
   "_t29": [
    153,
@@ -246,6 +306,14 @@
    127,
    "18c71799f4627e"
   ],
+  "flushCompanyStats": [
+   406,
+   "0f12e2fe3761d4"
+  ],
+  "initStatsPage": [
+   584,
+   "04edfb770a8bcc"
+  ],
   "playDeviceNameCloseAnimation": [
    146,
    "1951b21cc2f308"
@@ -266,9 +334,17 @@
    321,
    "1db1842829729c"
   ],
+  "showOfficeSalesNotification": [
+   365,
+   "1758a4377c8296"
+  ],
   "socialQueueThemeEvent": [
    514,
    "03bbcfba6ca120"
+  ],
+  "tickCompanyStatsDay": [
+   3386,
+   "0c3682a5050b14"
   ],
   "tickSoftwareEarnings": [
    1778,
@@ -597,6 +673,7 @@
    "S_AUTOSAVE",
    "WINDOWED",
    "_DESIGN_MAP",
+   "_FIN_BY_KEY",
    "_RESTORE_MAP",
    "_TIERS",
    "_applyLook",
@@ -608,17 +685,29 @@
    "_autoSaveAt",
    "_autoStep",
    "_busy2",
+   "_chargeContractFee",
    "_container103",
    "_designCells",
    "_deviceKey2",
    "_draft",
    "_el8",
    "_enqueue2",
+   "_entryText",
    "_famIcon",
    "_famLabel",
+   "_finAdd",
+   "_finBucket",
+   "_finCatName",
+   "_finClassify",
+   "_finCloseDay",
+   "_finProcess",
+   "_finWatchTick",
+   "_finYm",
+   "_fmtMoney9",
    "_getArray6",
    "_iconImg",
    "_loadArrayFromJson",
+   "_loadState",
    "_lookBackup",
    "_lookCandidates",
    "_lookGlobals",
@@ -634,14 +723,18 @@
    "_rebuildVendorSeries",
    "_rebuildWindowed",
    "_recalcPrice",
+   "_renderBody2",
    "_renderLookRow",
    "_renderName",
    "_resetDesignPositions",
    "_saveToastTexts",
    "_saved",
    "_setGvTyped",
+   "_showOfficeToast",
    "_swatches",
+   "_t28",
    "_t29",
+   "_tab",
    "_unlocks",
    "applyFreeOsLicenses",
    "applyGameSettings",
@@ -650,11 +743,15 @@
    "buildMyCpuList",
    "buildMyCpuListSmartphone",
    "financeRecord",
+   "flushCompanyStats",
+   "initStatsPage",
    "readAutoSaveDays",
    "resetSmartphoneEditor",
    "saveArraysToFile",
    "showOfficeNotification",
+   "showOfficeSalesNotification",
    "socialQueueThemeEvent",
+   "tickCompanyStatsDay",
    "tickSoftwareEarnings"
   ],
   "research": [

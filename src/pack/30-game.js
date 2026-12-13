@@ -1,11 +1,12 @@
 /* While a game is played: what the mod does once per game day, and what it draws differently.
 
    Two helpers of the game day live here: research investing that renews itself (31-invest.js) and
-   news that comes without a window (32-news.js, with its news box in 34-news-box.js). Three more
-   have nothing to do with the day: compact work counters (35-counters.js) changes how the offices'
-   work counters are drawn, a new smartphone can start from a past model (36-model.js), and the
-   autosave setting is kept (37-autosave.js). That last one mends a fault of the game and is on from
-   the start; the other four are off until the player switches them on.
+   news that comes without a window (32-news.js, with its news box in 34-news-box.js and that box's
+   tabs for expenses and income in 38-money.js). Three more have nothing to do with the day: compact
+   work counters (35-counters.js) changes how the offices' work counters are drawn, a new smartphone
+   can start from a past model (36-model.js), and the autosave setting is kept (37-autosave.js). That
+   last one mends a fault of the game and is on from the start; the other four are off until the
+   player switches them on.
 
    The game counts its days in an event sheet. Every day that sheet calls a row of the game's own
    script functions, one after the other; the last of them is tickSoftwareEarnings. As on the
@@ -91,8 +92,9 @@ function _rcxPlayState() {
     return {
         fits: _rcxPlayAble(), auto: _rcxAuto, quiet: _rcxQuiet, compact: _rcxCompact, model: _rcxModel, keep: _rcxKeep, hooked: !!_rcxDayOrig,
         broken: { auto: _rcxPlayBroken.auto, quiet: _rcxPlayBroken.quiet, compact: _rcxPlayBroken.compact, model: _rcxPlayBroken.model, keep: _rcxPlayBroken.keep },
-        /* the news box of quiet news: what went wrong, if it was taken out */
-        box: _rcxNbBroken,
+        /* the news box of quiet news and its tabs for expenses and income: what went wrong, if they were
+           taken out; and whether the mod's note function stands in for the game's */
+        box: _rcxNbBroken, money: _rcxMnBroken, notes: !!_rcxMnOrig,
         /* compact work counters: how many objects are drawn differently right now, and how many
            values someone else had changed before they could be put back (none are expected) */
         redrawn: _rcxCtItems ? _rcxCtItems.size : 0, odd: _rcxCtOdd,
@@ -128,7 +130,7 @@ function _rcxSetKeep(v) {
 
 /* The mod's functions stand in for the game's only while a helper is switched on and able to work. */
 function _rcxPlaySync() {
-    _rcxMdSync(), _rcxAsSync();
+    _rcxMdSync(), _rcxAsSync(), _rcxMnSync();
     const want = _rcxPlayAble() && (_rcxAuto && !_rcxPlayBroken.auto || _rcxQuiet && !_rcxPlayBroken.quiet);
     want ? _rcxDayOrig || (_rcxDayOrig = tickSoftwareEarnings, tickSoftwareEarnings = _rcxDay)
          : _rcxDayOrig && (tickSoftwareEarnings = _rcxDayOrig, _rcxDayOrig = null, _rcxNewsDay = NaN);

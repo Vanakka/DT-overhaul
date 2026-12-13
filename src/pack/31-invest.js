@@ -41,5 +41,7 @@ function _rcxInvestStep(rt) {
     try { financeRecord("research", -amount); } catch (e) {}
     try { socialQueueThemeEvent(rt, _RCX_INVEST_POST); } catch (e) {}
     try { rt.callFunction("CashSound"); } catch (e) {}
-    showOfficeNotification("Research investing renewed: [color=" + _RCX_INVEST_RED + "]- " + _rcxMoney(amount) + "[/color]");
+    /* said in the news box if that is on screen (34-news-box.js), otherwise as a note */
+    const said = "Research investing renewed: [color=" + _RCX_INVEST_RED + "]- " + _rcxMoney(amount) + "[/color]";
+    _rcxNbSay(said, "exp", "research") || showOfficeNotification(said);
 }

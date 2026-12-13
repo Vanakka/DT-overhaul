@@ -1,5 +1,5 @@
-/* Quiet news: news of the game's timeline no longer comes as a window that stops the game. In an
-   office it goes into the news box (34-news-box.js); on other screens it shows as a note.
+/* Quiet news: news of the game's timeline no longer comes as a window that stops the game. It goes
+   into the news box of the offices (34-news-box.js), or shows as a note if that is not on screen.
 
    How the game delivers its timeline news (new technologies, new kinds of device and so on): on
    the day a news item is due, its function TimelineChecking does up to three things with it.
@@ -80,12 +80,15 @@ function _rcxNewsTimeline(rt) {
     return names;
 }
 
+/* today, the way the game writes a date into its news list: 02.03.2010 */
+function _rcxNewsDate(rt) {
+    const g = rt.globalVars, two = n => String(n).padStart(2, "0");
+    return two(g.Day) + "." + two(g.Month) + "." + g.Year;
+}
+
 /* The text of the newest entry of the news list, if the game made it today; null otherwise. */
 function _rcxNewsToday(rt, list) {
-    if (list.width < 1) return null;
-    const g = rt.globalVars, two = n => String(n).padStart(2, "0"),
-          date = two(g.Day) + "." + two(g.Month) + "." + g.Year;
-    return String(list.getAt(0, 1)) === date ? String(list.getAt(0, 0)) : null;
+    return list.width > 0 && String(list.getAt(0, 1)) === _rcxNewsDate(rt) ? String(list.getAt(0, 0)) : null;
 }
 
 /* Show what waits in the game's queue of notes, oldest first, and empty that queue.
@@ -102,7 +105,8 @@ function _rcxNewsNotes(rt, q, all) {
         const v = notes.getAt(x, 0);
         /* not a text: an entry that was never filled. "Game saved": the game has shown that itself. */
         if ("string" != typeof v || !v || saved.includes(v)) continue;
-        /* in an office the news box shows it (34-news-box.js); anywhere else it is a note */
+        /* the news box shows it (34-news-box.js); without the box, and if it is not news, it is a note
+           (and a note about money finds its way into the box by itself, 38-money.js) */
         (all || v === today) && (_rcxNbTakes(q.list, v) || showOfficeNotification(v, _RCX_NEWS_MS, _RCX_NEWS_MAX));
     }
     notes.setSize(0, notes.height, 1);
